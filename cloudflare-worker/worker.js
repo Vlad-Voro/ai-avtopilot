@@ -12,12 +12,7 @@
  * 8. Zero Info Disclosure: Redacts administrative Telegram IDs from public endpoints.
  */
 
-// Configuration & Default Secrets
-const DEFAULT_BOT_TOKEN = "***REMOVED***";
-const DEFAULT_ADMIN_ID = 111288881;
-const DEFAULT_TG_SECRET = "***REMOVED***";
-const DEFAULT_ADMIN_KEY = "***REMOVED***";
-
+// Configuration
 const ALLOWED_ORIGINS = new Set([
   "https://ai-avtopilot.ru",
   "https://www.ai-avtopilot.ru",
@@ -122,10 +117,10 @@ async function sendTelegramMessage(token, chatId, text, parseMode = "HTML", repl
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const botToken = env.BOT_TOKEN || DEFAULT_BOT_TOKEN;
-    const adminChatId = parseInt(env.ADMIN_CHAT_ID || DEFAULT_ADMIN_ID, 10);
-    const tgSecret = env.TG_SECRET_TOKEN || DEFAULT_TG_SECRET;
-    const adminKey = env.ADMIN_KEY || DEFAULT_ADMIN_KEY;
+    const botToken = env.BOT_TOKEN;
+    const adminChatId = parseInt(env.ADMIN_CHAT_ID || "111288881", 10);
+    const tgSecret = env.TG_SECRET_TOKEN;
+    const adminKey = env.ADMIN_KEY;
 
     // ── CORS & Origin Validation ────────────────────────────────────────────
     const requestOrigin = request.headers.get("Origin") || "";
