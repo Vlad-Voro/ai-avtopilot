@@ -353,7 +353,7 @@
           <div class="compare__icon">🚀</div>
           <ul class="compare__list">
             <li>Автономный регулярный сбор цен сотен конкурентов по расписанию 24/7.</li>
-            <li>Точный семантический матчинг позиций по артикулам, брендам и характеристикам.</li>
+            <li>Точное сопоставление товаров по артикулам, брендам и характеристикам.</li>
             <li>Гибкие формулы репрайсинга: удержание позиции 'топ-3 рынка' без падения ниже мин-цены.</li>
             <li>Автоматическое проведение документа 'Установка цен номенклатуры' в 1С.</li>
             <li>Мгновенные алерты руководству при резких ценовых аномалиях и демпинге конкурентов.</li>
@@ -546,7 +546,7 @@
             <p class="pricing__meta">от 3 недель · 152-ФЗ</p>
           </div>
           <ul class="pricing__list">
-            <li>Развертывание на ваших серверах без выхода наружу</li>
+            <li>Работает на ваших серверах без выхода в интернет</li>
             <li>Локальные нейросети: данные строго по 152-ФЗ</li>
             <li>Интеграция с 1С:ERP/SAP, аудит ИБ и SLA 24/7</li>
           </ul>
@@ -581,7 +581,7 @@
           </button>
           <div class="faq-item__answer">
             <div class="faq-item__inner">
-              <p>Да. Робот собирает исключительно общедоступную публичную информацию (открытые ценники в интернет-магазинах и маркетплейсах), не нарушая закон о коммерческой тайне и не создавая вредоносной нагрузки на серверы источников.</p>
+              <p>Да. Робот собирает только открытые цены в магазинах и на маркетплейсах. Он не нарушает закон о коммерческой тайне и не перегружает чужие сайты.</p>
             </div>
           </div>
         </div>
@@ -603,7 +603,7 @@
           </button>
           <div class="faq-item__answer">
             <div class="faq-item__inner">
-              <p>Используется многоуровневый матчинг: сначала по совпадению артикула производителя (Part Number) и штрихкода (EAN), затем по семантическому сходству характеристик (размеры, материал, бренд). Неуверенные совпадения выносятся в отдельный реестр для разового подтверждения человеком.</p>
+              <p>Сначала робот ищет совпадение по артикулу (Part Number) и штрихкоду (EAN), затем — по характеристикам. Спорные позиции попадают в список для разовой проверки.</p>
             </div>
           </div>
         </div>
@@ -614,7 +614,7 @@
           </button>
           <div class="faq-item__answer">
             <div class="faq-item__inner">
-              <p>Через стандартный OData REST API или прямое HTTP-соединение робот создает типовой документ 'Установка цен номенклатуры' с указанием вида цены и даты действия. Никаких доработок типовой конфигурации не требуется.</p>
+              <p>Через штатный OData REST API или HTTP-сервис робот создаёт документ «Установка цен номенклатуры» в 1С. Дорабатывать типовую базу не нужно.</p>
             </div>
           </div>
         </div>
@@ -625,7 +625,7 @@
           </button>
           <div class="faq-item__answer">
             <div class="faq-item__inner">
-              <p>Частота настраивается индивидуально: от ежечасного мониторинга на динамичных рынках до одного раза в сутки (например, каждое утро в 05:00 перед открытием продаж).</p>
+              <p>Частоту задаёте вы: хоть каждый час на активных рынках, хоть раз в сутки — например, в 05:00 перед началом продаж.</p>
             </div>
           </div>
         </div>
@@ -734,7 +734,7 @@
       <div class="contact__inner" data-reveal="">
         <div class="contact__text">
           <h2 class="contact__title">Первый шаг — бесплатный экспресс-аудит</h2>
-          <p class="contact__desc">За 30 минут разберем ваши процессы, покажем узкие места в текущем учете и рассчитаем потенциал экономии для вашей компании.</p>
+          <p class="contact__desc">За 30 минут разберём ваши процессы, найдём узкие места в учёте и посчитаем, сколько времени и денег сэкономит автоматизация.</p>
         </div>
         <!--email_off-->
         <form class="contact__form" id="contact-form" name="contact" method="POST" action="https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev/submit" novalidate="">
@@ -796,7 +796,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">🔄</div>
           <h3 class="scard__title"><a href="/services/system-integration/" class="scard__title-link" aria-label="Интеграция систем: подробнее о сценарии внедрения">Интеграция систем <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Прямая синхронизация 1С, CRM (Битрикс24/amoCRM) и учетных баз через API. Автоматический обмен без ручных выгрузок в Excel.</p>
+          <p class="scard__desc">Связываем 1С, CRM (Битрикс24, amoCRM) и учётные базы по API. Данные обновляются сами — без ручных выгрузок в Excel.</p>
           <div class="scard__tags">
             <span>1С:ERP</span><span>API</span><span>Bitrix24</span><span>OData</span>
           </div>
@@ -804,7 +804,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">🏪</div>
           <h3 class="scard__title"><a href="/services/retail-inventory/" class="scard__title-link" aria-label="Ритейл и склад: подробнее об автоматизации остатков">Ритейл и склад <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Автоматизация инвентаризации, заказов поставщикам, ценообразования и кассовых операций без рутины в 1С.</p>
+          <p class="scard__desc">Робот считает остатки, готовит заказы поставщикам, обновляет цены и проверяет кассу — без рутины в 1С.</p>
           <div class="scard__tags">
             <span>1С:УТ</span><span>WB / Ozon</span><span>ТОРГ-2</span><span>Safety Stock</span>
           </div>
@@ -812,7 +812,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">👥</div>
           <h3 class="scard__title"><a href="/services/hr-recruitment/" class="scard__title-link" aria-label="ИИ-найм и рекрутинг: подробнее об автоматизации подбора персонала">ИИ-найм и рекрутинг <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Автоматический скрининг резюме на HH за 3 секунды, интервью в Telegram-боте и передача анкет финалистов в 1С:ЗУП.</p>
+          <p class="scard__desc">Отбирает резюме на HH за 3 секунды, проводит первичное интервью в Telegram и передаёт анкеты финалистов в 1С:ЗУП.</p>
           <div class="scard__tags">
             <span>HeadHunter</span><span>1С:ЗУП</span><span>Telegram</span><span>HR-AI</span>
           </div>
@@ -820,7 +820,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">📦</div>
           <h3 class="scard__title"><a href="/services/marketplace-automation/" class="scard__title-link" aria-label="Автоматизация маркетплейсов: подробнее о генерации карточек и автобиддере WB и Ozon">Автоматизация маркетплейсов <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Генерация SEO-карточек товара за 15 секунд, автобиддер ставок с контролем ДРР, ответы на отзывы и синхронизация с 1С.</p>
+          <p class="scard__desc">Пишет SEO-карточки за 15 секунд, управляет ставками с контролем ДРР, отвечает на отзывы и сверяет остатки с 1С.</p>
           <div class="scard__tags">
             <span>Wildberries</span><span>Ozon</span><span>1С:УТ/КА</span><span>Автобиддер</span>
           </div>
@@ -828,7 +828,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">📑</div>
           <h3 class="scard__title"><a href="/services/knowledge-base-rag/" class="scard__title-link" aria-label="Корпоративная AI-база знаний: подробнее о RAG-поиске и локальных ассистентах для сотрудников">Корпоративная AI-база знаний <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Семантический RAG-поиск по регламентам, инструкциям и базам 1С. Ответ сотруднику за 2 секунды с точной цитатой по 152-ФЗ On-Premise.</p>
+          <p class="scard__desc">Умный поиск по регламентам, инструкциям и базам 1С. Отвечает сотруднику за 2 секунды с точной ссылкой на документ по 152-ФЗ.</p>
           <div class="scard__tags">
             <span>RAG-поиск</span><span>On-Premise LLM</span><span>152-ФЗ</span><span>Copilot 1С</span>
           </div>
@@ -836,7 +836,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">🚛</div>
           <h3 class="scard__title"><a href="/services/fleet-logistics/" class="scard__title-link" aria-label="Логистика и 1С:УАТ: подробнее об автоматизации путевых листов и автопарка">Логистика и 1С:УАТ <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Автоматизация автопарка на базе 1С:УАТ и ГИС ЭПД. Выпуск электронных путевых листов за 30 секунд, учет ГСМ по телематике ГЛОНАСС и маршрутизация.</p>
+          <p class="scard__desc">Выпускает электронные путевые листы в 1С:УАТ и ГИС ЭПД за 30 секунд, сверяет расход топлива по ГЛОНАСС и строит маршруты.</p>
           <div class="scard__tags">
             <span>1С:УАТ</span><span>ГИС ЭПД</span><span>ГЛОНАСС</span><span>ЭПЛ</span>
           </div>
@@ -844,7 +844,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">🏭</div>
           <h3 class="scard__title"><a href="/services/manufacturing-automation/" class="scard__title-link" aria-label="Производство и 1С:ERP: подробнее об автоматизации цехового учета и себестоимости">Производство и 1С:ERP <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Автоматизация цехового учета и диспетчеризации в 1С:ERP. Списание сырья по спецификациям, учет брака и расчет фактической себестоимости за 5 минут.</p>
+          <p class="scard__desc">Учёт цехов в 1С:ERP без бумаги: робот списывает сырьё по нормам, фиксирует брак и считает себестоимость партии за 5 минут.</p>
           <div class="scard__tags">
             <span>1С:ERP</span><span>Диспетчеризация</span><span>Себестоимость</span><span>Спецификации</span>
           </div>
@@ -852,7 +852,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">📊</div>
           <h3 class="scard__title"><a href="/services/automated-reporting/" class="scard__title-link" aria-label="Автоотчётность: подробнее о сценарии внедрения в Telegram">Автоотчётность <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Сводные отчеты по продажам, остаткам и P&L формируются автоматически. Доставка руководителю в Telegram или на почту каждое утро в 09:00.</p>
+          <p class="scard__desc">Отчёты по продажам, остаткам и P&L собираются сами. Каждое утро в 09:00 руководитель получает сводку в Telegram или на почту.</p>
           <div class="scard__tags">
             <span>1С:ERP</span><span>Telegram</span><span>P&L</span><span>ДДС</span>
           </div>
@@ -860,7 +860,7 @@
         <article class="scard scard--link">
           <div class="scard__icon">🤖</div>
           <h3 class="scard__title"><a href="/services/ai-agents/" class="scard__title-link" aria-label="ИИ-агенты для бизнеса: подробнее о сценарии внедрения автономных агентов">ИИ-агенты для бизнеса <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Автономные мультиагентные системы в контуре 1С. AI-диспетчеры, SDR-агенты и автоматическая сверка первички без рутины. 100% On-Premise 152-ФЗ.</p>
+          <p class="scard__desc">ИИ-агенты внутри вашей 1С: принимают заявки, ищут клиентов и сверяют первичку. Работают на ваших серверах по 152-ФЗ.</p>
           <div class="scard__tags">
             <span>Мультиагенты</span><span>1С:ERP</span><span>SDR-агент</span><span>152-ФЗ</span>
           </div>
@@ -987,7 +987,7 @@
             <label for="express-contact" class="express-form-label">
               Ваш Email или Telegram / телефон <span class="required-star">*</span>
             </label>
-            <input type="text" id="express-contact" name="contact" class="express-form-input" placeholder="name@company.ru или @usename" required />
+            <input type="text" id="express-contact" name="contact" class="express-form-input" placeholder="name@company.ru или @username" required />
             <div class="express-form-error" id="express-contact-error"></div>
           </div>
           <div class="express-form-group">
@@ -2185,7 +2185,7 @@
           "name": "Законно ли собирать цены с сайтов конкурентов?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Да. Робот собирает исключительно общедоступную публичную информацию (открытые ценники в интернет-магазинах и маркетплейсах), не нарушая закон о коммерческой тайне и не создавая вредоносной нагрузки на серверы источников."
+            "text": "Да. Робот собирает только открытые цены в магазинах и на маркетплейсах. Он не нарушает закон о коммерческой тайне и не перегружает чужие сайты."
           }
         },
         {
@@ -2201,7 +2201,7 @@
           "name": "Как сопоставляются товары, если у конкурента другое наименование?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Используется многоуровневый матчинг: сначала по совпадению артикула производителя (Part Number) и штрихкода (EAN), затем по семантическому сходству характеристик (размеры, материал, бренд). Неуверенные совпадения выносятся в отдельный реестр для разового подтверждения человеком."
+            "text": "Сначала робот ищет совпадение по артикулу (Part Number) и штрихкоду (EAN), затем — по характеристикам. Спорные позиции попадают в список для разовой проверки."
           }
         },
         {
@@ -2209,7 +2209,7 @@
           "name": "Как обновляются цены в 1С?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Через стандартный OData REST API или прямое HTTP-соединение робот создает типовой документ 'Установка цен номенклатуры' с указанием вида цены и даты действия. Никаких доработок типовой конфигурации не требуется."
+            "text": "Через штатный OData REST API или HTTP-сервис робот создаёт документ «Установка цен номенклатуры» в 1С. Дорабатывать типовую базу не нужно."
           }
         },
         {
@@ -2217,7 +2217,7 @@
           "name": "Как часто можно обновлять цены?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Частота настраивается индивидуально: от ежечасного мониторинга на динамичных рынках до одного раза в сутки (например, каждое утро в 05:00 перед открытием продаж)."
+            "text": "Частоту задаёте вы: хоть каждый час на активных рынках, хоть раз в сутки — например, в 05:00 перед началом продаж."
           }
         }
       ]

@@ -101,7 +101,7 @@ def render_pricing_section(active_hub: bool = False) -> str:
             <p class="pricing__meta">от 3 недель · 152-ФЗ</p>
           </div>
           <ul class="pricing__list">
-            <li>Развертывание на ваших серверах без выхода наружу</li>
+            <li>Работает на ваших серверах без выхода в интернет</li>
             <li>Локальные нейросети: данные строго по 152-ФЗ</li>
             <li>Интеграция с 1С:ERP/SAP, аудит ИБ и SLA 24/7</li>
           </ul>

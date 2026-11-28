@@ -86,7 +86,7 @@
 - Автоматизация и ИИ-боты для Авито: https://ai-avtopilot.ru/services/avito-automation/
 - Автоматические отчеты по продажам, остаткам и P&L: https://ai-avtopilot.ru/services/automated-reporting/
 - Предиктивная ИИ-аналитика: https://ai-avtopilot.ru/services/ai-analytics/
-- Бесшовная интеграция 1С, CRM и ERP: https://ai-avtopilot.ru/services/system-integration/
+- Прямая интеграция 1С, CRM и ERP по API: https://ai-avtopilot.ru/services/system-integration/
 - Автоматизация склада и ритейла: https://ai-avtopilot.ru/services/retail-inventory/
 - Автоматический ввод первички (OCR + 1С): https://ai-avtopilot.ru/services/document-automation/
 - ИИ-поддержка клиентов для B2B 24/7: https://ai-avtopilot.ru/services/customer-support/

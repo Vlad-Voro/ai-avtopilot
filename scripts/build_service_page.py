@@ -799,7 +799,7 @@ def generate_service_html(data: dict) -> str:
       <div class="contact__inner" data-reveal="">
         <div class="contact__text">
           <h2 class="contact__title">Первый шаг — бесплатный экспресс-аудит</h2>
-          <p class="contact__desc">За 30 минут разберем ваши процессы, покажем узкие места в текущем учете и рассчитаем потенциал экономии для вашей компании.</p>
+          <p class="contact__desc">За 30 минут разберём ваши процессы, найдём узкие места в учёте и посчитаем, сколько времени и денег сэкономит автоматизация.</p>
         </div>
         <!--email_off-->
         <form class="contact__form" id="contact-form" name="contact" method="POST" action="https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev/submit" novalidate="">
@@ -961,7 +961,7 @@ def generate_service_html(data: dict) -> str:
             <label for="express-contact" class="express-form-label">
               Ваш Email или Telegram / телефон <span class="required-star">*</span>
             </label>
-            <input type="text" id="express-contact" name="contact" class="express-form-input" placeholder="name@company.ru или @usename" required />
+            <input type="text" id="express-contact" name="contact" class="express-form-input" placeholder="name@company.ru или @username" required />
             <div class="express-form-error" id="express-contact-error"></div>
           </div>
           <div class="express-form-group">

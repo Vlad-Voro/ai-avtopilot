@@ -191,7 +191,7 @@ if hero_sec:
         h1 = hero_inner.find("h1")
         if h1:
             h1.clear()
-            phrases_json = '["P&L и продажи в Telegram", "на автопилоте без Excel", "с расчетом P&L за секунды", "без ожидания закрытия месяца"]'
+            phrases_json = '["P&L и продажи в Telegram", "на автопилоте без Excel", "с расчетом P&L за секунды", "без ожидания закрытия"]'
             h1.append(
                 BeautifulSoup(
                     f'<span class="hero__title-static">Автоматизация управленческой отчетности 1С: </span>'
@@ -206,8 +206,8 @@ if hero_sec:
         sub = hero_inner.find("p", class_="hero__sub")
         if sub:
             sub.string = (
-                "Автоматизация сбора управленческой отчетности и P&L из 1С: "
-                "экономия до 20 часов в неделю, утренние сводки продаж и алерты по рискам в Telegram."
+                "Собираем управленческую отчётность и P&L из 1С без Excel: "
+                "экономим до 20 часов в неделю, присылаем утренние сводки и алерты в Telegram."
             )
 
         actions = hero_inner.find("div", class_="hero__actions")
