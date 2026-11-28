@@ -93,17 +93,17 @@ flowchart TD
 ### 2.4. Pricing Block Architecture (`#pricing`), `/pricing/` Hub, and AI Tech Stack
 
 #### A. 3-Tier Enterprise Commercial Model
-1. **Tier 1: 14-Day Rapid Pilot (`from 50,000 RUB`)**:
+1. **Tier 1: 7-Day Rapid Pilot (`from 50,000 RUB`)**:
    - Scope: Deploy 1 operational automation workflow in 1C, CRM, or EDI on a sanitized database replica.
    - Financial Invariant: **100% of pilot fee credits toward total project cost** when transitioned within 30 calendar days.
-   - Delivery Timeline: Exactly 14 business days.
+   - Delivery Timeline: Exactly 7 business days.
 2. **Tier 2: Turnkey Enterprise Implementation (`from 125,000 RUB`, budget bracket `125,000–275,000 RUB`)**:
    - Scope: 1 to 3 autonomous AI agents integrated into 1C (via OData / REST HTTP services), CRM (Bitrix24, amoCRM), and Corporate RAG Knowledge Base.
-   - Execution Window: 3 to 6 weeks. Includes operator training and mandatory 30-day warranty SLA.
+   - Execution Window: 1.5 to 3 weeks. Includes operator training and mandatory 30-day warranty SLA.
 3. **Tier 3: Air-Gapped On-Premise Cluster (`from 400,000 RUB`)**:
    - Scope: Deployment on customer-managed GPU servers with zero external network egress (152-FZ compliance).
    - Integration: Deep integration with 1C:ERP, SAP, corporate access controls, and 24/7 mission-critical SLA.
-   - Lead Time: $\ge 6$ weeks including cybersecurity audit.
+   - Lead Time: $\ge 3$ weeks including cybersecurity audit.
 4. **Commercial Terms (Russian Federation Jurisdiction)**:
    - Contract Entity: Registered legal contract (OSNO with 22% VAT or USN).
    - Document Flow: Legally binding electronic document exchange via Diadoc or SBIS.
@@ -117,7 +117,7 @@ flowchart TD
 | :--- | :--- | :--- |
 | **Execution Environment** | Isolated Russian sovereign cloud or external API via customer token | Dedicated customer-owned bare metal or VM without external WAN egress |
 | **Model Runtime (LLM)** | YandexGPT, GigaChat, or OpenAI via direct customer API key (BYOK) | Local open-weights LLMs (vLLM, Qwen 2.5, Llama 3) on NVIDIA GPUs |
-| **Deployment SLA** | Pilot in 14 days, full integration in 3–6 weeks | $\ge 6$ weeks including corporate security clearance |
+| **Deployment SLA** | Pilot in 7 days, full integration in 1.5–3 weeks | $\ge 3$ weeks including corporate security clearance |
 | **Token Ingestion Cost** | Pay-as-you-go billed directly by cloud LLM provider | 0 RUB API token fee; powered by internal server hardware |
 | **Warranty & Support** | 30-day warranty included; optional support from 25,000 RUB/month | Dedicated support engineer, 24/7 monitoring, formal SLA in contract |
 

@@ -63,13 +63,13 @@ flowchart TD
 | `/calculator/self-employed/` | Tool Hub | Self-employed NPD 4%/6% tax calc, 2.4M ₽ threshold, 1C DirectBank & FTS compliance. | 0 ms TBT, 28.9% employer savings |
 | `/calculator/vat-22/` | Tool Hub | VAT 22% calculator (Federal Law No. 425-FZ 2026: add/extract 22%, 20%, 10%, 7%, 5% for 1C & EDI). | 22% vs 20% diff, `#contact-form` |
 | `/dashboard/` | Tool Hub | Live agent telemetry simulator and event stream monitor. | 0 ms TBT |
-| `/faq/` | Hub | Knowledge base: 1C integration, 14-day SLA, on-premise 152-FZ airgap. | Accordion DOM 1:1 |
+| `/faq/` | Hub | Knowledge base: 1C integration, 7-day SLA, on-premise 152-FZ airgap. | Accordion DOM 1:1 |
 | `/contact/` | Hub | Express audit registration and direct communication channels. | 3-field form |
 | `/services/system-integration/` | Service | 1C:ERP, CRM (Bitrix24/amoCRM), OData REST API and Event Bus integration. | 0 manual Excel syncs |
 | `/services/retail-inventory/` | Service | 1C:Розница, 1C:УТ, Safety Stock, ROP, Wildberries/Ozon balance sync. | +18% turnover |
 | `/services/document-automation/` | Service | OCR + On-Premise LLM invoice/UPD parsing, Diadoc and SBIS routing. | 5 min period close |
 | `/services/customer-support/` | Service | 24/7 First-Line B2B Dispatcher, 1C:UNF & CRM integration. | 3 ₽ per contact |
-| `/services/rapid-pilot/` | Service | 14-day fixed MVP sprint with guaranteed commercial ROI. | 14-day delivery |
+| `/services/rapid-pilot/` | Service | 7-day fixed MVP sprint with guaranteed commercial ROI. | 7-day delivery |
 | `/services/automated-reporting/` | Service | Autonomous P&L, Cash Flow, and operational summaries in Telegram/Email. | 09:00 AM dispatch |
 | `/services/ai-analytics/` | Service | Predictive cash flow calendar, stock depletion, and price anomaly detection. | Proactive alerts |
 | `/services/speech-analytics/` | Service | 100% call audit in 30 sec, Whisper on-premise, 18-parameter checklist. | 30s audit latency |

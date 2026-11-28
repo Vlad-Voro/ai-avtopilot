@@ -65,7 +65,7 @@
   </script>
 
   <!-- Security Headers & Policies -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ai-avtopilot.ru https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev https://api.web3forms.com https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru wss://mc.yandex.com https://cloudflareinsights.com; frame-src https://mc.yandex.ru https://mc.yandex.com blob:; child-src https://mc.yandex.ru https://mc.yandex.com blob:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ai-avtopilot.ru https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev https://api.web3forms.com https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru wss://mc.yandex.com https://cloudflareinsights.com; frame-src https://mc.yandex.ru https://mc.yandex.com blob:; child-src https://mc.yandex.ru https://mc.yandex.com blob:;" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
@@ -92,7 +92,7 @@
   <link rel="preload" href="/assets/fonts/JetBrainsMono-400-12.woff2" as="font" type="font/woff2" crossorigin="" />
 
   <!-- Extenal Stylesheet -->
-  <link rel="stylesheet" href="/assets/css/styles.min.css?v=36204ed1" />
+  <link rel="stylesheet" href="/assets/css/styles.min.css?v=12b60cb8" />
 
   <!-- Scripts -->
   <script type="module" crossorigin="" src="/assets/index-Bx30wa4i.js?v=2.6.9"></script>
@@ -164,7 +164,7 @@
         <li><a href="/pricing/" class="nav__link">Цены</a></li>
         <li><a href="/faq/" class="nav__link">FAQ</a></li>
         <li><a href="/guides/" class="nav__link">Гайды</a></li>
-        <li class="nav__link-mobile"><a href="/#contact" class="nav__link">Контакты</a></li>
+        <li class="nav__link-mobile"><a href="/contact/" class="nav__link">Контакты</a></li>
       </ul>      <a href="#contact" class="btn btn--nav">Получить аудит</a>
       <button class="nav__burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-links" id="burger">
         <span></span>
@@ -369,7 +369,7 @@
       <div class="section-header">
         <p class="section-tag" data-reveal="">Модули контура расчета КП</p>
         <h2 class="section-title" data-reveal="">6 модулей сквозной обработки спецификаций и расчета КП</h2>
-        <p class="case-service-note">Инженерный разбор: <a href="/guides/1c-odata-integration/">Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами</a>. · Гайд: <a href="/guides/diadoc-sbis-ai-ocr/">ЭДО и распознавание первички</a></p>
+        <p class="case-service-note">Инженерный разбор: <a href="/guides/1c-odata-integration/">Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами</a>.</p>
       </div>
       <div class="services__bento services__bento--static" data-reveal="" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Сценарии автоматизации">
         <div class="scard">
@@ -511,9 +511,9 @@
         <article class="pricing__card" data-reveal="">
           <div class="pricing__head">
             <span class="pricing__tier">Быстрый старт</span>
-            <h3 class="pricing__title"><a href="/pricing/" class="pricing__title-link">Пилот 14 дней</a></h3>
+            <h3 class="pricing__title"><a href="/pricing/" class="pricing__title-link">Пилот 7 дней</a></h3>
             <div class="pricing__price">от 50 000 ₽</div>
-            <p class="pricing__meta">14 дней · 1 процесс</p>
+            <p class="pricing__meta">7 дней · 1 процесс</p>
           </div>
           <ul class="pricing__list">
             <li>1 рабочий сценарий в 1С, CRM или ЭДО</li>
@@ -528,7 +528,7 @@
             <span class="pricing__badge">★ Оптимальный</span>
             <h3 class="pricing__title"><a href="/pricing/" class="pricing__title-link">Внедрение под ключ</a></h3>
             <div class="pricing__price">от 125 000 ₽</div>
-            <p class="pricing__meta">125 000 – 275 000 ₽ · 3–6 недель</p>
+            <p class="pricing__meta">125 000 – 275 000 ₽ · 1,5–3 недели</p>
           </div>
           <ul class="pricing__list">
             <li>1–3 ИИ-агента в ваших рабочих программах</li>
@@ -543,7 +543,7 @@
             <span class="pricing__tier">Закрытый контур</span>
             <h3 class="pricing__title"><a href="/pricing/" class="pricing__title-link">Серверы компании (On-Premise)</a></h3>
             <div class="pricing__price">от 400 000 ₽</div>
-            <p class="pricing__meta">от 6 недель · 152-ФЗ</p>
+            <p class="pricing__meta">от 3 недель · 152-ФЗ</p>
           </div>
           <ul class="pricing__list">
             <li>Развертывание на ваших серверах без выхода наружу</li>
@@ -625,7 +625,7 @@
           </button>
           <div class="faq-item__answer">
             <div class="faq-item__inner">
-              <p>Базовый пилот на типовой номенклатуре запускается за 7–14 календарных дней. За это время калибруется точность сопоставления на реальном архиве заявок заказчика.</p>
+              <p>Базовый пилот на типовой номенклатуре запускается за 4–7 календарных дней. За это время калибруется точность сопоставления на реальном архиве заявок заказчика.</p>
             </div>
           </div>
         </div>
@@ -843,8 +843,8 @@
         </article>
         <article class="scard scard--link scard--accent">
           <div class="scard__icon">⚡</div>
-          <h3 class="scard__title"><a href="/services/rapid-pilot/" class="scard__title-link" aria-label="Быстрый старт: подробнее о пилотном запуске за 14 дней">Быстрый старт <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
-          <p class="scard__desc">Пилотный робот за 14 дней. Видимый результат до подписания основного контракта.</p>
+          <h3 class="scard__title"><a href="/services/rapid-pilot/" class="scard__title-link" aria-label="Быстрый старт: подробнее о пилотном запуске за 7 дней">Быстрый старт <span class="scard__arrow" aria-hidden="true">→</span></a></h3>
+          <p class="scard__desc">Пилотный робот за 7 дней. Видимый результат до подписания основного контракта.</p>
           <span class="btn btn--primary">Начать →</span>
         </article>
         <article class="scard scard--link">
@@ -924,7 +924,7 @@
       </div>
       <div class="footer__links-row">
         <div class="footer__links">
-          <a href="/#dashboard">Дашборд</a>
+          <a href="/dashboard/">Дашборд</a>
           <a href="/services/">Услуги</a>
           <a href="/cases/">Кейсы</a>
           <a href="/guides/">Гайды</a>
@@ -932,7 +932,7 @@
           <a href="/calculator/">Калькулятор</a>
           <a href="/calculator/self-employed/">Калькулятор самозанятых</a>
           <a href="/faq/">FAQ</a>
-          <a href="/#contact">Контакты</a>
+          <a href="/contact/">Контакты</a>
         </div>
         <div class="footer__meta-links">
           <!--email_off--><a href="mailto:contact@ai-avtopilot.ru" class="footer__email">contact@ai-avtopilot.ru</a><!--/email_off-->
@@ -2215,7 +2215,7 @@
           "name": "Сколько времени занимает внедрение и тестирование пилота?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Базовый пилот на типовой номенклатуре запускается за 7–14 календарных дней. За это время калибруется точность сопоставления на реальном архиве заявок заказчика."
+            "text": "Базовый пилот на типовой номенклатуре запускается за 4–7 календарных дней. За это время калибруется точность сопоставления на реальном архиве заявок заказчика."
           }
         }
       ]

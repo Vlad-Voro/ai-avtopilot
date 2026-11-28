@@ -10,7 +10,7 @@ def get_offer_catalog_items() -> list[dict]:
     return [
         {
             "@type": "Offer",
-            "name": "Пилот 14 дней",
+            "name": "Пилот 7 дней",
             "priceSpecification": {
                 "@type": "PriceSpecification",
                 "minPrice": "50000",
@@ -18,7 +18,7 @@ def get_offer_catalog_items() -> list[dict]:
             },
             "itemOffered": {
                 "@type": "Service",
-                "name": "Пилот 14 дней: 1 рабочий сценарий в 1С, CRM или ЭДО с проверкой метрик и зачетом в проект",
+                "name": "Пилот 7 дней: 1 рабочий сценарий в 1С, CRM или ЭДО с проверкой метрик и зачетом в проект",
             },
         },
         {
@@ -66,9 +66,9 @@ def render_pricing_section(active_hub: bool = False) -> str:
         <article class="pricing__card" data-reveal="">
           <div class="pricing__head">
             <span class="pricing__tier">Быстрый старт</span>
-            <h3 class="pricing__title"><a href="/pricing/" class="pricing__title-link">Пилот 14 дней</a></h3>
+            <h3 class="pricing__title"><a href="/pricing/" class="pricing__title-link">Пилот 7 дней</a></h3>
             <div class="pricing__price">от 50 000 ₽</div>
-            <p class="pricing__meta">14 дней · 1 процесс</p>
+            <p class="pricing__meta">7 дней · 1 процесс</p>
           </div>
           <ul class="pricing__list">
             <li>1 рабочий сценарий в 1С, CRM или ЭДО</li>
@@ -83,7 +83,7 @@ def render_pricing_section(active_hub: bool = False) -> str:
             <span class="pricing__badge">★ Оптимальный</span>
             <h3 class="pricing__title"><a href="/pricing/" class="pricing__title-link">Внедрение под ключ</a></h3>
             <div class="pricing__price">от 125 000 ₽</div>
-            <p class="pricing__meta">125 000 – 275 000 ₽ · 3–6 недель</p>
+            <p class="pricing__meta">125 000 – 275 000 ₽ · 1,5–3 недели</p>
           </div>
           <ul class="pricing__list">
             <li>1–3 ИИ-агента в ваших рабочих программах</li>
@@ -98,7 +98,7 @@ def render_pricing_section(active_hub: bool = False) -> str:
             <span class="pricing__tier">Закрытый контур</span>
             <h3 class="pricing__title"><a href="/pricing/" class="pricing__title-link">Серверы компании (On-Premise)</a></h3>
             <div class="pricing__price">от 400 000 ₽</div>
-            <p class="pricing__meta">от 6 недель · 152-ФЗ</p>
+            <p class="pricing__meta">от 3 недель · 152-ФЗ</p>
           </div>
           <ul class="pricing__list">
             <li>Развертывание на ваших серверах без выхода наружу</li>

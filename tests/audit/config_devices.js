@@ -228,7 +228,7 @@ const ALL_PAGES = [
   { path: '/services/document-automation/', name: 'Услуга: Документооборот ЭДО', category: 'service' },
   { path: '/services/customer-support/', name: 'Услуга: Поддержка клиентов', category: 'service' },
   { path: '/services/speech-analytics/', name: 'Услуга: Речевая аналитика', category: 'service' },
-  { path: '/services/rapid-pilot/', name: 'Услуга: Быстрый пилот 14 дней', category: 'service' },
+  { path: '/services/rapid-pilot/', name: 'Услуга: Быстрый пилот 7 дней', category: 'service' },
   { path: '/services/specifications-kp/', name: 'Услуга: Спецификации и КП', category: 'service' },
   { path: '/services/price-monitoring/', name: 'Услуга: Мониторинг цен', category: 'service' },
   { path: '/services/debt-control/', name: 'Услуга: Контроль дебиторки', category: 'service' },
