@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 from bs4 import BeautifulSoup
 
@@ -625,14 +626,28 @@ def _build_hub_hero(soup: BeautifulSoup, spec: dict) -> BeautifulSoup:
     return BeautifulSoup(hero_html, "html.parser")
 
 
+def replace_app_styles_with_css(soup: BeautifulSoup, css_hash: str) -> None:
+    """Replace inline #app-styles (and any preload/noscript styles.min.css) with a single stylesheet link."""
+    for old_link in soup.find_all("link", href=re.compile(r"/assets/css/styles\.min\.css")):
+        parent = old_link.parent
+        if parent and parent.name == "noscript":
+            parent.decompose()
+        else:
+            old_link.decompose()
+    new_link = soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}")
+    app_style = soup.find("style", attrs={"id": "app-styles"})
+    if app_style:
+        app_style.replace_with(new_link)
+    elif soup.head:
+        soup.head.append(new_link)
+
+
 def generate_subpage(slug: str, spec: dict, master_html: str, css_hash: str) -> str:
     soup = BeautifulSoup(master_html, "html.parser")
     canonical_url = f"https://ai-avtopilot.ru/{slug}/"
 
     # 1. Swap inline #app-styles for external cached CSS
-    app_style = soup.find("style", attrs={"id": "app-styles"})
-    if app_style:
-        app_style.replace_with(soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}"))
+    replace_app_styles_with_css(soup, css_hash)
 
     # 2. Update Head Meta & Robots
     if soup.title:
