@@ -12,8 +12,20 @@ push_to_github.ps1
 CNAME
 package*.json
 
-# Internal source code, tests, and utility scripts
+# Internal source code, tests, data, env, secrets, logs, and utility scripts
+.env*
+.github/
+.wrangler/
+__pycache__/
+*.pyc
+*.log
+*.pem
+*.key
+credentials.json
 bot/
 cloudflare-worker/
+data/
+node_modules/
 scripts/
 tests/
+tmp/
