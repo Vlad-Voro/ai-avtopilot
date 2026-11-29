@@ -176,6 +176,70 @@ async function performDailyHealthCheck(env, manual = false) {
   }
 }
 
+function stripSingleLine(value, maxLen, fallback = "") {
+  const cleaned = String(value || "")
+    .replace(/[\r\n\u2028\u2029]+/g, " ")
+    .trim()
+    .slice(0, maxLen);
+  return cleaned || fallback;
+}
+
+function stripBlockquotes(text, entities) {
+  let result = String(text || "");
+  if (Array.isArray(entities) && entities.length > 0) {
+    const ranges = entities
+      .filter((e) => e && (e.type === "blockquote" || e.type === "expandable_blockquote"))
+      .map((e) => ({
+        start: Math.max(0, Math.min(result.length, Number(e.offset) || 0)),
+        end: Math.max(0, Math.min(result.length, (Number(e.offset) || 0) + (Number(e.length) || 0))),
+      }))
+      .filter((r) => r.end > r.start)
+      .sort((a, b) => a.start - b.start || a.end - b.end);
+
+    const merged = [];
+    for (const r of ranges) {
+      if (merged.length === 0 || r.start > merged[merged.length - 1].end) {
+        merged.push({ ...r });
+      } else {
+        merged[merged.length - 1].end = Math.max(merged[merged.length - 1].end, r.end);
+      }
+    }
+
+    // Splice right-to-left so earlier UTF-16 offsets remain intact
+    for (let i = merged.length - 1; i >= 0; i--) {
+      result = result.slice(0, merged[i].start) + result.slice(merged[i].end);
+    }
+  }
+
+  return result.replace(/<blockquote\b[^>]*>[\s\S]*?<\/blockquote>/gi, "");
+}
+
+function extractTrustedReplyClientId(replyTo) {
+  if (!replyTo || typeof replyTo.text !== "string") {
+    return null;
+  }
+  if (replyTo.from?.is_bot !== true) {
+    return null;
+  }
+
+  const trustedSystemText = stripBlockquotes(replyTo.text, replyTo.entities);
+  if (/^(?:🔥\s*Новая заявка на аудит|⚡\s*Экспресс-сообщение из виджета)/i.test(trustedSystemText.trim())) {
+    return null;
+  }
+
+  const match =
+    trustedSystemText.match(/^🆔\s*(?:<b>)?ID клиента:(?:<\/b>)?\s*(?:<code>)?(\d+)(?:<\/code>)?\b/im) ||
+    trustedSystemText.match(/^ID клиента:\s*(?:<code>)?(\d+)(?:<\/code>)?\b/im) ||
+    trustedSystemText.match(/^🆔\s*(?:<b>)?Telegram ID:(?:<\/b>)?\s*(?:<code>)?(\d+)(?:<\/code>)?\b/im) ||
+    trustedSystemText.match(/^Telegram ID:\s*(?:<code>)?(\d+)(?:<\/code>)?\b/im);
+
+  if (!match || !match[1]) {
+    return null;
+  }
+  const clientId = Number(match[1]);
+  return Number.isSafeInteger(clientId) && clientId > 0 ? clientId : null;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -377,9 +441,9 @@ export default {
         }
 
         // Field clamping & validation
-        const rawName = String(data.name || "").trim().slice(0, 100);
-        const rawCompany = String(data.company || "").trim().slice(0, 100);
-        const rawContact = String(data.contact || "").trim().slice(0, 150);
+        const rawName = stripSingleLine(data.name, 100);
+        const rawCompany = stripSingleLine(data.company, 100);
+        const rawContact = stripSingleLine(data.contact, 150);
         const rawMessage = String(data.message || "").trim().slice(0, 1000);
         const isExpress = data.source === "express_modal";
 
@@ -407,7 +471,7 @@ export default {
           msg += `🏢 <b>Компания:</b> ${company}\n`;
         }
         if (rawMessage) {
-          msg += `💬 <b>Сообщение:</b>\n${message}\n`;
+          msg += `💬 <b>Сообщение:</b>\n<blockquote>${message}</blockquote>\n`;
         }
         msg += `⏰ <b>Время:</b> ${getMskTime()}`;
 
@@ -444,7 +508,7 @@ export default {
     if (url.pathname === "/webhook" && request.method === "POST") {
       // Enforce Telegram Secret Token verification
       const incomingSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
-      if (incomingSecret !== tgSecret) {
+      if (!tgSecret || incomingSecret !== tgSecret) {
         console.warn("Unauthorized webhook request rejected");
         return new Response("Unauthorized", { status: 403 });
       }
@@ -458,27 +522,33 @@ export default {
 
         const fromUser = message.from || {};
         const userId = fromUser.id;
-        const firstName = String(fromUser.first_name || "Клиент").slice(0, 50);
-        const lastName = String(fromUser.last_name || "").slice(0, 50);
+        const firstName = stripSingleLine(fromUser.first_name, 50, "Клиент");
+        const lastName = stripSingleLine(fromUser.last_name, 50);
         const fullName = escapeHtml(`${firstName} ${lastName}`.trim());
-        const username = fromUser.username ? `@${escapeHtml(String(fromUser.username).slice(0, 50))}` : "<i>без юзернейма</i>";
+        const cleanUsername = stripSingleLine(fromUser.username, 50);
+        const username = cleanUsername ? `@${escapeHtml(cleanUsername)}` : "<i>без юзернейма</i>";
         const rawText = String(message.text || "").trim().slice(0, 2500);
 
         // A. If Admin (Vladimir) is sending a message
         if (userId === adminChatId) {
           const replyTo = message.reply_to_message;
 
-          // If Admin is replying to a forwarded lead/message
-          if (replyTo && replyTo.text) {
-            // Strip any user-supplied blockquote content to prevent ID spoofing injection
-            const trustedSystemText = replyTo.text.replace(/<blockquote>[\s\S]*?<\/blockquote>/gi, "");
-            const match =
-              trustedSystemText.match(/🆔\s*(?:<b>)?ID клиента:(?:<\/b>)?\s*<code>?(\d+)<?\/code>?/i) ||
-              trustedSystemText.match(/ID клиента:\s*<code>?(\d+)<?\/code>?/i) ||
-              trustedSystemText.match(/Telegram ID:\s*<code>?(\d+)<?\/code>?/i);
+          // If Admin is replying to a message
+          if (replyTo) {
+            const targetClientId = extractTrustedReplyClientId(replyTo);
 
-            if (match && match[1]) {
-              const targetClientId = parseInt(match[1], 10);
+            if (targetClientId) {
+              if (!rawText) {
+                await sendTelegramMessage(
+                  botToken,
+                  adminChatId,
+                  "⚠️ Для ответа клиенту отправьте текстовое сообщение через Reply.",
+                  "HTML",
+                  message.message_id
+                );
+                return new Response("OK", { status: 200 });
+              }
+
               const sendRes = await sendTelegramMessage(
                 botToken,
                 targetClientId,
@@ -504,6 +574,15 @@ export default {
               }
               return new Response("OK", { status: 200 });
             }
+
+            await sendTelegramMessage(
+              botToken,
+              adminChatId,
+              "⚠️ Не удалось определить ID клиента в исходном сообщении. Для ответа клиенту используйте Reply на уведомление из бота (для заявок с сайта свяжитесь по указанному контакту).",
+              "HTML",
+              message.message_id
+            );
+            return new Response("OK", { status: 200 });
           }
 
           // Admin commands

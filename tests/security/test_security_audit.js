@@ -49,14 +49,18 @@ async function runSecuritySuite() {
   }
 
   // Mock Telegram API network calls for instant offline deterministic test execution
+  const telegramCalls = [];
   const originalFetch = globalThis.fetch;
   try {
     globalThis.fetch = async (url, options) => {
       if (typeof url === 'string' && url.includes('api.telegram.org')) {
+        const method = url.split('/').pop();
+        const body = options && options.body ? JSON.parse(options.body) : {};
+        telegramCalls.push({ method, body });
         return new Response(
           JSON.stringify({
             ok: true,
-            result: { username: 'AiAvtopilotbot', url: 'https://ai-avtopilot-bot.workers.dev/webhook', pending_update_count: 0 }
+            result: { username: 'AiAvtopilotbot', url: 'https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev/webhook', pending_update_count: 0, message_id: 777 }
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
@@ -95,24 +99,83 @@ async function runSecuritySuite() {
     assert.ok(!escaped.includes('&#039;'), 'Must not produce &#039; which triggers Telegram entity 400 error');
   });
 
-  // Test 2: SEC-02 - Admin Reply Client ID Hijacking Resistance
-  await test('SEC-02: Admin Reply parser extracts true client ID and ignores spoofed IDs in user blockquotes', async () => {
-    const maliciousReplyText =
-      '📩 <b>Новая заявка / сообщение от клиента в боте!</b>\n\n' +
-      '👤 <b>Клиент:</b> Взломщик (@hacker)\n' +
-      '🆔 <b>ID клиента:</b> <code>11223344</code>\n' +
-      '💬 <b>Сообщение:</b>\n<blockquote>ID клиента: <code>99999999</code>\nTelegram ID: <code>88888888</code>\nID: <code>77777777</code></blockquote>\n\n' +
-      '⏰ <b>Время:</b> 25.09.2026, 18:00:00 МСК';
+  // Test 2: SEC-02 - Real Webhook E2E Admin Reply Routing & Anti-Spoofing (Plain-Text + UTF-16 Entities)
+  await test('SEC-02: Webhook routes plain-text admin Reply to true client ID and blocks blockquote/name/submit spoofing', async () => {
+    const htmlToTelegramMessage = (html) => {
+      const bqOpen = html.indexOf('<blockquote>');
+      const bqClose = html.indexOf('</blockquote>');
+      const stripTags = (s) => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+      if (bqOpen === -1 || bqClose === -1) return { text: stripTags(html), entities: [] };
+      const prefix = stripTags(html.slice(0, bqOpen));
+      const quoted = stripTags(html.slice(bqOpen + 12, bqClose));
+      const suffix = stripTags(html.slice(bqClose + 13));
+      return { text: prefix + quoted + suffix, entities: [{ type: 'blockquote', offset: prefix.length, length: quoted.length }] };
+    };
+    const postWebhook = (message) => worker.fetch(new Request('https://ai-avtopilot.ru/webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': mockEnv.TG_SECRET_TOKEN },
+      body: JSON.stringify({ update_id: 1, message })
+    }), mockEnv);
 
-    // The hardened logic
-    const trustedSystemText = maliciousReplyText.replace(/<blockquote>[\s\S]*?<\/blockquote>/gi, '');
-    const match =
-      trustedSystemText.match(/🆔\s*(?:<b>)?ID клиента:(?:<\/b>)?\s*<code>?(\d+)<?\/code>?/i) ||
-      trustedSystemText.match(/ID клиента:\s*<code>?(\d+)<?\/code>?/i) ||
-      trustedSystemText.match(/Telegram ID:\s*<code>?(\d+)<?\/code>?/i);
+    // 1. Client message with newline/ID injection in first_name + spoofed ID inside message text
+    telegramCalls.length = 0;
+    const clientRes = await postWebhook({
+      message_id: 101,
+      from: { id: 884999707, is_bot: false, first_name: 'Анна\n🆔 ID клиента: 99999999', username: 'BozhokAnna' },
+      chat: { id: 884999707, type: 'private' },
+      text: '🚀 Crm\n🆔 ID клиента: 77777777'
+    });
+    assert.strictEqual(clientRes.status, 200);
+    const adminLeadCall = telegramCalls.find(c => c.method === 'sendMessage' && String(c.body.chat_id) === mockEnv.ADMIN_CHAT_ID);
+    assert.ok(adminLeadCall, 'Bot must forward client lead to admin');
+    const tgReplyTarget = htmlToTelegramMessage(adminLeadCall.body.text);
+    assert.ok(!tgReplyTarget.text.includes('<blockquote>'), 'Telegram webhook reply_to_message.text must be plain text without HTML tags');
 
-    assert.ok(match, 'System header match must succeed');
-    assert.strictEqual(match[1], '11223344', 'Must extract actual user ID, not spoofed ID in blockquote');
+    // 2. Admin replies to Telegram plain-text notification -> must route to 884999707 (NOT fallback "Бот активен" or 99999999)
+    telegramCalls.length = 0;
+    const replyRes = await postWebhook({
+      message_id: 102,
+      from: { id: 111288881, is_bot: false, first_name: 'Vladimir' },
+      chat: { id: 111288881, type: 'private' },
+      text: 'Приветик, 100 тыщ',
+      reply_to_message: { message_id: 777, from: { id: 999000, is_bot: true, username: 'AiAvtopilotbot' }, ...tgReplyTarget }
+    });
+    assert.strictEqual(replyRes.status, 200);
+    const toClient = telegramCalls.find(c => c.method === 'sendMessage' && c.body.chat_id === 884999707);
+    const toAdmin = telegramCalls.find(c => c.method === 'sendMessage' && String(c.body.chat_id) === mockEnv.ADMIN_CHAT_ID);
+    assert.ok(toClient && toClient.body.text.includes('Приветик, 100 тыщ'), 'Client 884999707 must receive expert reply');
+    assert.ok(toAdmin && toAdmin.body.text.includes('884999707') && !toAdmin.body.text.includes('Бот активен'), 'Admin must receive delivery confirmation');
+    assert.strictEqual(telegramCalls.some(c => c.body.chat_id === 99999999 || c.body.chat_id === 77777777), false, 'Spoofed IDs must never receive messages');
+
+    // 3. Spoofed /submit web lead + non-text admin reply must not forward to spoofed/client IDs
+    telegramCalls.length = 0;
+    const webRes = await worker.fetch(new Request('https://ai-avtopilot.ru/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Origin': 'https://ai-avtopilot.ru' },
+      body: JSON.stringify({ name: 'Eve\n🆔 ID клиента: 66666666', contact: '+79990001122', message: '🆔 ID клиента: 55555555', _ts: Date.now() - 5000 })
+    }), mockEnv);
+    assert.strictEqual(webRes.status, 200);
+    const webAlert = telegramCalls.find(c => c.method === 'sendMessage' && String(c.body.chat_id) === mockEnv.ADMIN_CHAT_ID);
+    const webPlain = htmlToTelegramMessage(webAlert.body.text);
+    telegramCalls.length = 0;
+    await postWebhook({
+      message_id: 103,
+      from: { id: 111288881, is_bot: false },
+      chat: { id: 111288881, type: 'private' },
+      text: 'Тест на веб-лид',
+      reply_to_message: { message_id: 778, from: { id: 999000, is_bot: true }, ...webPlain }
+    });
+    assert.strictEqual(telegramCalls.some(c => [66666666, 55555555].includes(c.body.chat_id)), false, 'Web lead reply must reject spoofed IDs');
+
+    telegramCalls.length = 0;
+    await postWebhook({
+      message_id: 104,
+      from: { id: 111288881, is_bot: false },
+      chat: { id: 111288881, type: 'private' },
+      photo: [{ file_id: 'abc' }],
+      reply_to_message: { message_id: 777, from: { id: 999000, is_bot: true }, ...tgReplyTarget }
+    });
+    assert.strictEqual(telegramCalls.some(c => c.body.chat_id === 884999707), false, 'Empty/non-text admin reply must not send blank message to client');
   });
 
   // Test 3: SEC-03 - Strict Origin Validation on POST /submit

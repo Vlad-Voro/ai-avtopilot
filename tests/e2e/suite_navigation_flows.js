@@ -44,19 +44,18 @@ suite.test('R5.1: Navigation links use clean slash paths without raw "#"', async
 
 suite.test('R5.2: Clicking clean nav link updates URL via pushState without reloading page', async ({ page }) => {
   const link = page.locator('.nav__links a[href*="services"], .nav__link[href*="services"]').first();
-  if (await link.count() > 0) {
-    await link.click();
-    await page.waitForFunction(() => window.location.pathname.includes('services') || window.location.hash.includes('services'));
-    const url = await page.evaluate(() => window.location.href);
-    assert.ok(url.includes('services'), `URL must reflect services path: ${url}`);
-  }
+  assert.ok((await link.count()) > 0, 'Services navigation link must exist');
+  await link.click();
+  await page.waitForFunction(() => window.location.pathname.includes('services') || window.location.hash.includes('services'));
+  const url = await page.evaluate(() => window.location.href);
+  assert.ok(url.includes('services'), `URL must reflect services path: ${url}`);
   await sanitizePage(page);
 });
 
 suite.test('R5.3: Target sections specify scroll-margin-top (80px) to clear fixed header', async ({ page }) => {
   const hasScrollMargin = await page.evaluate(() => {
     const s = document.querySelector('section[id]');
-    if (!s) return true;
+    if (!s) return false;
     const style = window.getComputedStyle(s);
     return style.scrollMarginTop && style.scrollMarginTop !== '0px';
   });
@@ -66,7 +65,11 @@ suite.test('R5.3: Target sections specify scroll-margin-top (80px) to clear fixe
 
 suite.test('R5.4: GitHub Pages 404 SPA fallback redirect file exists and is configured', async ({ page, baseUrl }) => {
   const resp = await page.goto(`${baseUrl}/404.html`);
-  assert.ok(resp.status() === 200, '404.html must be present and return 200');
+  assert.strictEqual(resp.status(), 200, '404.html must be present and return 200');
+  const codeText = await page.locator('.error-code').textContent();
+  assert.strictEqual(codeText && codeText.trim(), '404', '404.html must render 404 error code');
+  const h1Text = await page.locator('h1').textContent();
+  assert.ok(h1Text && h1Text.includes('Страница не найдена'), '404.html must render 404 heading');
   await page.goto(`${baseUrl}/`);
   await sanitizePage(page);
 });
@@ -85,9 +88,9 @@ suite.test('R5.5: ScrollSpy updates active nav state while preserving clean URL 
 
 suite.test('R5.6: Backward compatibility: direct navigation with #hash jumps cleanly', async ({ page, baseUrl }) => {
   await page.goto(`${baseUrl}/#calculator`);
-  await page.waitForFunction(() => window.scrollY > 0).catch(() => {});
+  await page.waitForFunction(() => window.scrollY > 0);
   const scrollY = await page.evaluate(() => window.scrollY);
-  assert.ok(scrollY >= 0, 'Hash navigation completed');
+  assert.ok(scrollY > 0, `Expected scrollY > 0 on #calculator hash jump, got ${scrollY}`);
   await sanitizePage(page);
 });
 
@@ -100,11 +103,12 @@ suite.test('Rapid Navigation: Rapid clicking across multiple nav links does not 
   for (let i = 0; i < count; i++) {
     const link = links.nth(i);
     if (await link.isVisible()) {
-      await link.click({ timeout: 500, noWaitAfter: true, force: true }).catch(() => {});
-      await page.evaluate(() => new Promise(r => requestAnimationFrame(r))).catch(() => {});
+      await link.click({ timeout: 2000, force: true });
+      await page.waitForLoadState('domcontentloaded');
     }
   }
   assert.strictEqual(errors.length, 0, `Errors during rapid nav: ${errors.join(', ')}`);
+  await page.waitForLoadState('load');
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   await sanitizePage(page);
 });
@@ -202,11 +206,10 @@ suite.test('Burger Toggle: Clicking mobile nav link closes menu automatically', 
   const burger = page.locator('#burger, .nav__burger').first();
   await burger.click({ force: true });
   const firstLink = page.locator('.nav__links a').first();
-  if (await firstLink.count() > 0) {
-    await firstLink.click({ force: true });
-    const isClosed = await page.evaluate(() => !document.querySelector('.nav__links')?.classList.contains('active'));
-    assert.strictEqual(isClosed, true, 'Clicking link must close mobile menu');
-  }
+  assert.ok((await firstLink.count()) > 0, 'Mobile navigation link must exist');
+  await firstLink.click({ force: true });
+  const isClosed = await page.evaluate(() => !document.querySelector('.nav__links')?.classList.contains('active'));
+  assert.strictEqual(isClosed, true, 'Clicking link must close mobile menu');
   await sanitizePage(page);
 });
 
@@ -225,8 +228,12 @@ suite.test('Burger Toggle: Aria-expanded attribute updates synchronously with me
 // Fallback routing checks
 suite.test('Fallback Routing: Non-existent direct route loads 404 fallback without infinite redirection', async ({ page, baseUrl }) => {
   const resp = await page.goto(`${baseUrl}/non-existent-route-xyz-123`);
-  assert.ok(resp.status() === 404 || resp.status() === 200, 'Fallback page returned valid status');
-  await page.goto(`${baseUrl}/`);
+  assert.strictEqual(resp.status(), 404, `Non-existent route must return 404, got ${resp.status()}`);
+  const h1Text = await page.locator('h1').textContent();
+  assert.ok(h1Text && h1Text.includes('Страница не найдена'), '404 fallback page must render 404 heading');
+  const codeText = await page.locator('.error-code').textContent();
+  assert.strictEqual(codeText && codeText.trim(), '404', '404 error code must be rendered');
+  await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
   await sanitizePage(page);
 });
 
@@ -258,29 +265,38 @@ suite.test('Fallback Routing: Double slashes or trailing slashes /services/ norm
 
 suite.test('Hub Navigation: Header, footer and logo links navigate cleanly without manual refresh', async ({ page, baseUrl }) => {
   const hubs = ['/calculator/', '/services/', '/cases/', '/faq/'];
-  for (const hub of hubs) {
-    await page.goto(`${baseUrl}${hub}`);
-    const nextPath = hub === '/services/' ? '/cases/' : '/services/';
-    await Promise.all([
-      page.waitForURL(url => url.pathname === nextPath),
-      page.locator(`.nav__links a[href="${nextPath}"]`).first().click()
-    ]);
-    const h1Text = await page.locator('h1').first().textContent();
-    assert.ok(h1Text && h1Text.trim().length > 5, `Loaded target H1 on ${nextPath} from ${hub}`);
+  const ctx = page.context();
+  const pages = await Promise.all(hubs.map(() => ctx.newPage()));
 
-    await Promise.all([
-      page.waitForURL(url => url.pathname === '/pricing/'),
-      page.locator('footer a[href="/pricing/"]').first().click()
-    ]);
-    assert.ok(await page.locator('#pricing').count() > 0, `Footer link to /pricing/ loaded from ${nextPath}`);
+  try {
+    await Promise.all(
+      hubs.map(async (hub, idx) => {
+        const p = pages[idx];
+        await p.goto(`${baseUrl}${hub}`, { waitUntil: 'domcontentloaded' });
+        const nextPath = hub === '/services/' ? '/cases/' : '/services/';
+        await Promise.all([
+          p.waitForURL(url => url.pathname === nextPath),
+          p.locator(`.nav__links a[href="${nextPath}"]`).first().click()
+        ]);
+        const h1Text = await p.locator('h1').first().textContent();
+        assert.ok(h1Text && h1Text.trim().length > 5, `Loaded target H1 on ${nextPath} from ${hub}`);
 
-    await Promise.all([
-      page.waitForURL(url => url.pathname === '/'),
-      page.locator('header .nav__logo').first().click()
-    ]);
-    assert.ok(await page.locator('#calculator').count() > 0 && await page.locator('#faq').count() > 0, `Logo returned to full landing from /pricing/`);
+        await Promise.all([
+          p.waitForURL(url => url.pathname === '/pricing/'),
+          p.locator('footer a[href="/pricing/"]').first().click()
+        ]);
+        assert.ok(await p.locator('#pricing').count() > 0, `Footer link to /pricing/ loaded from ${nextPath}`);
+
+        await Promise.all([
+          p.waitForURL(url => url.pathname === '/'),
+          p.locator('header .nav__logo').first().click()
+        ]);
+        assert.ok(await p.locator('#calculator').count() > 0 && await p.locator('#faq').count() > 0, `Logo returned to full landing from /pricing/`);
+      })
+    );
+  } finally {
+    await Promise.all(pages.map(p => p.close().catch(() => {})));
   }
-  await page.goto(`${baseUrl}/`);
   await sanitizePage(page);
 });
 

@@ -39,6 +39,18 @@ class TestSuite {
     const results = [];
     
     try {
+      if (context.page && !context.page._scrollBehaviorInit) {
+        context.page._scrollBehaviorInit = true;
+        await context.page.addInitScript(() => {
+          try {
+            const style = document.createElement('style');
+            style.textContent = '* { scroll-behavior: auto !important; }';
+            if (document.head) document.head.appendChild(style);
+            else document.addEventListener('DOMContentLoaded', () => document.head.appendChild(style));
+          } catch (e) {}
+        }).catch(() => {});
+      }
+
       for (const hook of this.beforeHooks) {
         await hook(context);
       }
@@ -58,32 +70,7 @@ class TestSuite {
 
         try {
           if (context.page) {
-            try {
-              await context.page.setViewportSize({ width: 1440, height: 900 });
-              if (!context.page._formSubmitRouted) {
-                context.page._formSubmitRouted = true;
-                await context.page.route(/.*(formsubmit\.co|api\.web3forms\.com).*/, async route => {
-                  const req = route.request();
-                  if (req.isNavigationRequest()) {
-                    await route.fulfill({ status: 302, headers: { Location: '/success.html' } });
-                  } else {
-                    await route.fulfill({
-                      status: 200,
-                      contentType: 'application/json',
-                      body: JSON.stringify({ success: true, message: 'Test mock: Email suppressed during test' })
-                    });
-                  }
-                });
-              }
-              await context.page.addInitScript(() => {
-                try {
-                  const style = document.createElement('style');
-                  style.textContent = '* { scroll-behavior: auto !important; }';
-                  if (document.head) document.head.appendChild(style);
-                  else document.addEventListener('DOMContentLoaded', () => document.head.appendChild(style));
-                } catch (e) {}
-              });
-            } catch (e) {}
+            await context.page.setViewportSize({ width: 1440, height: 900 }).catch(() => {});
           }
 
           for (const hook of this.beforeEachHooks) {

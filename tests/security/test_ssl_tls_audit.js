@@ -69,7 +69,8 @@ function fetchHttp(url) {
   });
 }
 
-async function runSslAuditSuite() {
+async function runSslAuditSuite(options = {}) {
+  const isLive = Boolean(options.live) || process.argv.includes('--live');
   console.log(`${C.bold}${C.cyan}========================================================================${C.reset}`);
   console.log(`${C.bold}${C.cyan}    AI AVTOPILOT - SSL/TLS EDGE SECURITY VERIFICATION SUITE             ${C.reset}`);
   console.log(`${C.bold}${C.cyan}========================================================================${C.reset}\n`);
@@ -89,32 +90,39 @@ async function runSslAuditSuite() {
     }
   }
 
-  // Check network connectivity first and capture TLS 1.3 handshake parameters
-  let isOnline = true;
+  // Remote TLS/HTTP checks are gated behind --live so run_all.js and --fast remain local & deterministic.
   let probeCert = null;
   let probeProto = null;
   let probeCipher = null;
   let probeAlpn = null;
-  try {
-    const probe = await connectTls({
-      host: HOSTNAME,
-      port: 443,
-      servername: HOSTNAME,
-      minVersion: 'TLSv1.3',
-      maxVersion: 'TLSv1.3',
-      ALPNProtocols: ['h2', 'http/1.1']
-    });
-    probeCert = probe.getPeerCertificate();
-    probeProto = probe.getProtocol();
-    probeCipher = probe.getCipher();
-    probeAlpn = probe.alpnProtocol;
-    probe.end();
-  } catch (err) {
-    console.log(`   ${C.yellow}⚠ WARNING: Network unreachable or DNS offline (${err.message}). Skipping remote tests.${C.reset}`);
-    isOnline = false;
+  let runLiveChecks = false;
+
+  if (!isLive) {
+    console.log(`   ${C.yellow}ℹ Remote TLS/HTTP checks gated behind --live (running deterministic local checks only).${C.reset}`);
+  } else {
+    try {
+      const probe = await connectTls({
+        host: HOSTNAME,
+        port: 443,
+        servername: HOSTNAME,
+        minVersion: 'TLSv1.3',
+        maxVersion: 'TLSv1.3',
+        ALPNProtocols: ['h2', 'http/1.1']
+      });
+      probeCert = probe.getPeerCertificate();
+      probeProto = probe.getProtocol();
+      probeCipher = probe.getCipher();
+      probeAlpn = probe.alpnProtocol;
+      probe.end();
+      runLiveChecks = true;
+    } catch (err) {
+      await test('SSL-00: Live TLS handshake connectivity', async () => {
+        throw err;
+      });
+    }
   }
 
-  if (isOnline) {
+  if (runLiveChecks) {
     await Promise.all([
       // SSL-01: Leaf certificate validity & lifetime
       test('SSL-01: Certificate validity and expiration threshold (> 14 days)', async () => {

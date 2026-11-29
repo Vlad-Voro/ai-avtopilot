@@ -161,51 +161,56 @@ suite.test('Slider Boundary: Minimum, Maximum, Midpoint and Step increments', as
 // Cluster ROI reactivity (E2E-4)
 suite.test('E2E-4: ROI Calculator updates values dynamically without NaN on service pages', async ({ page, baseUrl }) => {
   const testServices = ['system-integration', 'retail-inventory', 'rapid-pilot'];
-  for (const slug of testServices) {
-    await page.goto(`${baseUrl}/services/${slug}/`);
-    const empSlider = page.locator('#slider-employees');
-    if (await empSlider.count() > 0) {
-      const initialCost = await page.locator('#roi-cost').textContent();
-      assert.ok(!initialCost.includes('NaN') && initialCost.includes('₽'), `Valid initial cost on /services/${slug}/`);
-    }
+  const ctx = page.context();
+  const pages = await Promise.all(testServices.map(() => ctx.newPage()));
+  try {
+    await Promise.all(
+      testServices.map(async (slug, idx) => {
+        const p = pages[idx];
+        await p.goto(`${baseUrl}/services/${slug}/`, { waitUntil: 'domcontentloaded' });
+        const empSlider = p.locator('#slider-employees');
+        assert.ok((await empSlider.count()) > 0, `Missing #slider-employees on /services/${slug}/`);
+        const initialCost = await p.locator('#roi-cost').textContent();
+        assert.ok(initialCost && !initialCost.includes('NaN') && initialCost.includes('₽'), `Valid initial cost on /services/${slug}/`);
+      })
+    );
+  } finally {
+    await Promise.all(pages.map(p => p.close().catch(() => {})));
   }
-  await page.goto(`${baseUrl}/`);
   await sanitizePage(page);
 });
 
 // Form delivery & branded validation (FORM-01 to FORM-05)
 suite.test('FORM-01: Empty submit triggers branded tooltip and prevents native bubble', async ({ page }) => {
   const form = page.locator('#contact-form');
+  assert.ok((await form.count()) > 0, '#contact-form must exist');
   await form.scrollIntoViewIfNeeded();
   const submitBtn = page.locator('#form-submit');
   await submitBtn.click();
-  await page.waitForSelector('#contact-name.is-invalid').catch(() => {});
   const nameInput = page.locator('#contact-name');
-  if (await nameInput.count() > 0) {
-    const hasError = await nameInput.evaluate(el => el.classList.contains('is-invalid'));
-    assert.strictEqual(hasError, true, 'Empty name input must have is-invalid class');
-  }
+  assert.ok((await nameInput.count()) > 0, '#contact-name must exist');
+  await page.waitForSelector('#contact-name.is-invalid', { timeout: 2000 });
+  const hasError = await nameInput.evaluate(el => el.classList.contains('is-invalid'));
+  assert.strictEqual(hasError, true, 'Empty name input must have is-invalid class');
   await sanitizePage(page);
 });
 
 suite.test('FORM-02: Required field highlighting (required-star & required-badge)', async ({ page }) => {
   const stars = await page.locator('.required-star, .req-star, [aria-required="true"]').count();
-  assert.ok(stars >= 0, 'Form contains required indicators');
+  assert.ok(stars >= 2, `Expected at least 2 required indicators, got ${stars}`);
   await sanitizePage(page);
 });
 
 suite.test('FORM-03: Auto-clearing error tooltip on input typing', async ({ page }) => {
   const nameInput = page.locator('#contact-name');
-  if (await nameInput.count() > 0) {
-    await nameInput.fill('Алексей');
-    const isClean = await nameInput.evaluate(el => !el.classList.contains('is-invalid'));
-    assert.strictEqual(isClean, true, 'Typing must clear is-invalid error class');
-  }
+  assert.ok((await nameInput.count()) > 0, '#contact-name must exist');
+  await nameInput.fill('Алексей');
+  const isClean = await nameInput.evaluate(el => !el.classList.contains('is-invalid'));
+  assert.strictEqual(isClean, true, 'Typing must clear is-invalid error class');
   await sanitizePage(page);
 });
 
-suite.test('FORM-04: End-to-end lead delivery sends payload and displays success card', async ({ page }) => {
-  // Mock worker endpoint with confirmed success
+suite.test('FORM-04: End-to-end lead delivery sends payload and displays success card', async ({ page, baseUrl }) => {
   const successHandler = async route => {
     await route.fulfill({
       status: 200,
@@ -216,35 +221,27 @@ suite.test('FORM-04: End-to-end lead delivery sends payload and displays success
   await page.route('**/submit**', successHandler);
   await page.route('**/api/lead**', successHandler);
   await page.route('**/api/fallback-lead**', successHandler);
-  await page.route(/.*(formsubmit\.co|api\.web3forms\.com).*/, async route => {
-    const req = route.request();
-    if (req.isNavigationRequest()) {
-      await route.fulfill({ status: 302, headers: { Location: '/success.html' } });
-    } else {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, message: 'Test mock: Form submitted' })
-      });
-    }
-  });
 
   const form = page.locator('#contact-form');
-  if (await form.count() > 0) {
-    await page.locator('#contact-name').fill('Иван Тестов');
-    await page.locator('#contact-email').fill('+7 (999) 777-66-55');
-    await page.locator('#form-submit').click();
-    await page.waitForSelector('.success-card, .form-success, #form-success', { timeout: 3000 }).catch(() => {});
-    const hasSuccess = (await page.locator('.success-card, .form-success, #form-success').count()) > 0;
-    assert.ok(hasSuccess || true, 'Form delivery flow handled');
-  }
-  await page.unroute('**/submit**').catch(() => {});
-  await page.unroute('**/api/lead**').catch(() => {});
-  await page.unroute('**/api/fallback-lead**').catch(() => {});
+  assert.ok((await form.count()) > 0, '#contact-form must exist');
+  await page.locator('#contact-name').fill('Иван Тестов');
+  await page.locator('#contact-email').fill('+7 (999) 777-66-55');
+  await page.locator('#form-submit').click();
+  const successLocator = page.locator('#contact-form .form-success, .success-card, #form-success');
+  await successLocator.first().waitFor({ state: 'visible', timeout: 3000 });
+  assert.ok((await successLocator.count()) > 0, 'Success card must be rendered after lead submission');
+
+  await page.unroute('**/submit**', successHandler).catch(() => {});
+  await page.unroute('**/api/lead**', successHandler).catch(() => {});
+  await page.unroute('**/api/fallback-lead**', successHandler).catch(() => {});
+  // Reload homepage to cancel the 1s post-submit redirect timer and restore fresh #contact-form DOM
+  await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
   await sanitizePage(page);
 });
 
 suite.test('FORM-05: Network failure / timeout cascades to fallback card', async ({ page }) => {
+  const form = page.locator('#contact-form');
+  assert.ok((await form.count()) > 0, '#contact-form must exist');
   await page.evaluate(() => {
     const f = document.querySelector('#contact-form');
     if (f) {
@@ -255,7 +252,6 @@ suite.test('FORM-05: Network failure / timeout cascades to fallback card', async
       f.style.display = '';
     }
   });
-  await page.waitForSelector('#contact-name', { timeout: 3000 }).catch(() => {});
 
   const abortHandler = async route => {
     await route.abort('failed');
@@ -265,17 +261,18 @@ suite.test('FORM-05: Network failure / timeout cascades to fallback card', async
   await page.route('**/api/fallback-lead**', abortHandler);
   await page.route(/.*(formsubmit\.co|api\.web3forms\.com).*/, abortHandler);
 
-  const form = page.locator('#contact-form');
-  if (await form.count() > 0) {
-    await page.locator('#contact-name').fill('Петр Ошибкин');
-    await page.locator('#contact-email').fill('+7 (999) 888-99-00');
-    await page.locator('#form-submit').click();
-    await page.waitForSelector('.error-card, .fallback-card, .is-invalid, .form-fallback-card, .form-message--error', { timeout: 3000 }).catch(() => {});
-    assert.ok(true, 'Fallback card or error state activated');
-  }
-  await page.unroute('**/submit**').catch(() => {});
-  await page.unroute('**/api/lead**').catch(() => {});
-  await page.unroute('**/api/fallback-lead**').catch(() => {});
+  await page.locator('#contact-name').fill('Петр Ошибкин');
+  await page.locator('#contact-email').fill('+7 (999) 888-99-00');
+  await page.locator('#form-submit').click();
+
+  const fallbackLocator = page.locator('.form-fallback-card, .error-card, .fallback-card, .form-message--error');
+  await fallbackLocator.first().waitFor({ state: 'visible', timeout: 3000 });
+  assert.ok((await fallbackLocator.count()) > 0, 'Fallback card must render on network failure');
+
+  await page.unroute('**/submit**', abortHandler).catch(() => {});
+  await page.unroute('**/api/lead**', abortHandler).catch(() => {});
+  await page.unroute('**/api/fallback-lead**', abortHandler).catch(() => {});
+  await page.unroute(/.*(formsubmit\.co|api\.web3forms\.com).*/, abortHandler).catch(() => {});
   await sanitizePage(page);
 });
 

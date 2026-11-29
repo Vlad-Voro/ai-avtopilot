@@ -2,10 +2,10 @@
 
 /**
  * Master Playwright Layout & Typography Audit Runner.
- * Executes full site audit across 24 pages and 18 canonical device profiles.
+ * Executes full site audit across 51 canonical pages and 18 device profiles.
  *
  * Usage:
- *   node tests/audit/audit_runner.js          # Full scan (24 pages x 18 devices = 432 checks)
+ *   node tests/audit/audit_runner.js          # Full scan (51 pages x 18 devices = 918 checks)
  *   node tests/audit/audit_runner.js --quick  # Smoke scan (4 pages x 5 devices = 20 checks)
  */
 

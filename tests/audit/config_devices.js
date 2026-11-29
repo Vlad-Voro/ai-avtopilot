@@ -204,55 +204,78 @@ const DEVICES = [
   }
 ];
 
-const ALL_PAGES = [
-  // Homepage
-  { path: '/', name: 'Главная (Homepage)', category: 'home' },
+const _RAW_PAGES = [
+  // Homepage (1)
+  { slug: '', name: 'Главная (Homepage)', category: 'home', hasBreadcrumbs: false },
 
-  // Hubs
-  { path: '/services/', name: 'Хаб: Услуги', category: 'hub' },
-  { path: '/cases/', name: 'Хаб: Кейсы', category: 'hub' },
-  { path: '/pricing/', name: 'Хаб: Цены', category: 'hub' },
-  { path: '/calculator/', name: 'Хаб: Калькулятор ROI', category: 'hub' },
-  { path: '/calculator/self-employed/', name: 'Калькулятор самозанятых (НПД)', category: 'tool' },
-  { path: '/calculator/vat-22/', name: 'Калькулятор НДС 22% (2026)', category: 'tool' },
-  { path: '/dashboard/', name: 'Хаб: Дашборд', category: 'hub' },
-  { path: '/faq/', name: 'Хаб: FAQ', category: 'hub' },
-  { path: '/contact/', name: 'Хаб: Контакты', category: 'hub' },
-  { path: '/guides/', name: 'Хаб: Гайды', category: 'hub' },
+  // Hubs (7)
+  { slug: 'services', name: 'Хаб: Услуги', category: 'hub', hasBreadcrumbs: true, hasFaq: false },
+  { slug: 'cases', name: 'Хаб: Кейсы', category: 'hub', hasBreadcrumbs: true, hasFaq: false },
+  { slug: 'pricing', name: 'Хаб: Цены', category: 'hub', hasBreadcrumbs: true, hasFaq: true },
+  { slug: 'calculator', name: 'Хаб: Калькулятор ROI', category: 'hub', hasBreadcrumbs: true, hasFaq: false },
+  { slug: 'dashboard', name: 'Хаб: Дашборд', category: 'hub', hasBreadcrumbs: true, hasFaq: false, noindex: true },
+  { slug: 'faq', name: 'Хаб: FAQ', category: 'hub', hasBreadcrumbs: true, hasFaq: true },
+  { slug: 'contact', name: 'Хаб: Контакты', category: 'hub', hasBreadcrumbs: true, hasFaq: false, noindex: true },
 
-  // Service Scenarios
-  { path: '/services/automated-reporting/', name: 'Услуга: Автоотчетность', category: 'service' },
-  { path: '/services/ai-analytics/', name: 'Услуга: ИИ-аналитика', category: 'service' },
-  { path: '/services/system-integration/', name: 'Услуга: Интеграция 1C/SAP', category: 'service' },
-  { path: '/services/retail-inventory/', name: 'Услуга: Товарные остатки', category: 'service' },
-  { path: '/services/document-automation/', name: 'Услуга: Документооборот ЭДО', category: 'service' },
-  { path: '/services/customer-support/', name: 'Услуга: Поддержка клиентов', category: 'service' },
-  { path: '/services/speech-analytics/', name: 'Услуга: Речевая аналитика', category: 'service' },
-  { path: '/services/rapid-pilot/', name: 'Услуга: Быстрый пилот 7 дней', category: 'service' },
-  { path: '/services/specifications-kp/', name: 'Услуга: Спецификации и КП', category: 'service' },
-  { path: '/services/price-monitoring/', name: 'Услуга: Мониторинг цен', category: 'service' },
-  { path: '/services/debt-control/', name: 'Услуга: Контроль дебиторки', category: 'service' },
-  { path: '/services/reviews-reputation/', name: 'Услуга: Управление отзывами', category: 'service' },
-  { path: '/services/construction-estimate-audit/', name: 'Услуга: Аудит смет и КС-2', category: 'service' },
-  { path: '/services/fleet-logistics/', name: 'Услуга: Логистика и 1С:УАТ', category: 'service' },
-  { path: '/services/ai-agents/', name: 'Услуга: ИИ-агенты для бизнеса', category: 'service' },
-  { path: '/services/manufacturing-automation/', name: 'Услуга: 1С:ERP Производство', category: 'service' },
+  // Services (24) & Calculator Tools (2)
+  { slug: 'services/automated-reporting', name: 'Услуга: Автоотчетность', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/ai-analytics', name: 'Услуга: ИИ-аналитика', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/system-integration', name: 'Услуга: Интеграция 1C/SAP', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/retail-inventory', name: 'Услуга: Товарные остатки', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/document-automation', name: 'Услуга: Документооборот ЭДО', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/customer-support', name: 'Услуга: Поддержка клиентов', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/speech-analytics', name: 'Услуга: Речевая аналитика', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/rapid-pilot', name: 'Услуга: Быстрый пилот 7 дней', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/specifications-kp', name: 'Услуга: Спецификации и КП', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/price-monitoring', name: 'Услуга: Мониторинг цен', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/debt-control', name: 'Услуга: Контроль дебиторки', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/reviews-reputation', name: 'Услуга: Управление отзывами', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/marketing-automation', name: 'Услуга: Маркетинг и CRM', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/hr-recruitment', name: 'Услуга: HR-рекрутинг', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/tender-automation', name: 'Услуга: Тендеры и 44-ФЗ', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/marketplace-automation', name: 'Услуга: Маркетплейсы WB/Ozon', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/knowledge-base-rag', name: 'Услуга: База знаний RAG', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/b2b-outbound', name: 'Услуга: B2B-аутбаунд', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/customer-retention', name: 'Услуга: Удержание клиентов', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/construction-estimate-audit', name: 'Услуга: Аудит смет и КС-2', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/fleet-logistics', name: 'Услуга: Логистика и 1С:УАТ', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/ai-agents', name: 'Услуга: ИИ-агенты для бизнеса', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/manufacturing-automation', name: 'Услуга: 1С:ERP Производство', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/avito-automation', name: 'Услуга: Боты для Авито', category: 'service', hasBreadcrumbs: true },
+  { slug: 'calculator/self-employed', name: 'Калькулятор самозанятых (НПД)', category: 'tool', hasBreadcrumbs: true, hasFaq: true },
+  { slug: 'calculator/vat-22', name: 'Калькулятор НДС 22% (2026)', category: 'tool', hasBreadcrumbs: true, hasFaq: true },
 
-  // Deep Case Studies
-  { path: '/cases/retail-inventory-automation/', name: 'Кейс: Ритейл и остатки', category: 'case' },
-  { path: '/cases/manufacturing-edi-automation/', name: 'Кейс: Производство и ЭДО', category: 'case' },
-  { path: '/cases/service-center-ai-operator/', name: 'Кейс: Сервисный центр', category: 'case' },
-  { path: '/cases/hr-recruitment-automation/', name: 'Кейс: HR-найм', category: 'case' },
-  { path: '/cases/supply-chain-logistics/', name: 'Кейс: Логистика и цепи', category: 'case' },
-  { path: '/cases/fintech-transaction-reconciliation/', name: 'Кейс: Финтех сверка', category: 'case' },
-  { path: '/cases/sales-speech-analytics/', name: 'Кейс: Продажи и аудио', category: 'case' },
-  { path: '/cases/auto-dealer-parts-automation/', name: 'Кейс: СТО и подбор по VIN', category: 'case' },
+  // Case Studies (11)
+  { slug: 'cases/fintech-transaction-reconciliation', name: 'Кейс: Финтех сверка', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/hr-recruitment-automation', name: 'Кейс: HR-найм', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/manufacturing-edi-automation', name: 'Кейс: Производство и ЭДО', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/retail-inventory-automation', name: 'Кейс: Ритейл и остатки', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/sales-speech-analytics', name: 'Кейс: Продажи и аудио', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/service-center-ai-operator', name: 'Кейс: Сервисный центр', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/supply-chain-logistics', name: 'Кейс: Логистика и цепи', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/tender-procurement-automation', name: 'Кейс: Тендерные закупки', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/claims-dispute-automation', name: 'Кейс: Претензии и ТОРГ-2', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/reviews-reputation-automation', name: 'Кейс: Отзывы и SERM', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/auto-dealer-parts-automation', name: 'Кейс: СТО и подбор по VIN', category: 'case', hasBreadcrumbs: true },
 
-  // Utility
-  { path: '/privacy.html', name: 'Политика конфиденциальности', category: 'utility' },
-  { path: '/404.html', name: 'Страница 404', category: 'utility' },
-  { path: '/success.html', name: 'Успешная отправка заявки', category: 'utility' }
+  // Guides Hub & Articles (6)
+  { slug: 'guides', name: 'Хаб: Гайды', category: 'guide-hub', hasBreadcrumbs: true },
+  { slug: 'guides/1c-odata-integration', name: 'Гайд: 1С OData', category: 'guide', hasBreadcrumbs: true },
+  { slug: 'guides/152-fz-on-premise-llm', name: 'Гайд: 152-ФЗ On-Premise', category: 'guide', hasBreadcrumbs: true },
+  { slug: 'guides/diadoc-sbis-ai-ocr', name: 'Гайд: Диадок СБИС OCR', category: 'guide', hasBreadcrumbs: true },
+  { slug: 'guides/roi-ai-automation-formula', name: 'Гайд: Формула ROI', category: 'guide', hasBreadcrumbs: true },
+  { slug: 'guides/ai-agents-wb-ozon-vs-retail', name: 'Гайд: WB/Ozon vs ритейл', category: 'guide', hasBreadcrumbs: true }
 ];
+
+const ALL_PAGES = _RAW_PAGES.map(p => {
+  const pagePath = p.slug ? `/${p.slug}/` : '/';
+  return {
+    ...p,
+    path: pagePath,
+    file: p.slug ? `${p.slug}/index.html` : 'index.html',
+    url: `https://ai-avtopilot.ru${pagePath}`
+  };
+});
 
 module.exports = {
   DEVICES,

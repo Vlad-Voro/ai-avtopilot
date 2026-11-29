@@ -5,12 +5,34 @@
  */
 
 const { createSuite, assert } = require('../helpers/test_framework');
+const { parseColor, getContrastRatio } = require('../helpers/contrast');
 
 const suite = createSuite('E2E: Homepage UX & Performance', {
   tier: 3,
   milestone: 'M2-M4',
   feature: 'HomepageUX'
 });
+
+function compositeColorOver(fg, bg) {
+  const a = fg.a !== undefined ? fg.a : 1;
+  return {
+    r: fg.r * a + bg.r * (1 - a),
+    g: fg.g * a + bg.g * (1 - a),
+    b: fg.b * a + bg.b * (1 - a),
+    a: 1
+  };
+}
+
+function resolveEffectiveBg(bgLayers) {
+  let acc = { r: 8, g: 8, b: 12, a: 1 }; // #08080c site root fallback
+  for (let i = bgLayers.length - 1; i >= 0; i--) {
+    const parsed = parseColor(bgLayers[i]);
+    if (parsed && parsed.a > 0) {
+      acc = compositeColorOver(parsed, acc);
+    }
+  }
+  return acc;
+}
 
 async function sanitizePage(page) {
   await page.setViewportSize({ width: 1200, height: 800 }).catch(() => {});
@@ -21,9 +43,26 @@ async function sanitizePage(page) {
     });
     document.body.style.overflow = '';
   }).catch(() => {});
+  await page.mouse.move(0, 0).catch(() => {});
 }
 
 suite.before(async ({ page, baseUrl }) => {
+  await page.addInitScript(() => {
+    if (window.__listenerHookInstalled) return;
+    window.__listenerHookInstalled = true;
+    window.__listenerLog = [];
+    const origAdd = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function(type, listener, options) {
+      if (type === 'scroll' || type === 'touchstart' || type === 'touchmove' || type === 'wheel') {
+        const stack = (new Error()).stack || '';
+        if (!stack.includes('InjectedScript')) {
+          const passive = typeof options === 'object' && options !== null ? Boolean(options.passive) : false;
+          window.__listenerLog.push({ type, passive });
+        }
+      }
+      return origAdd.call(this, type, listener, options);
+    };
+  });
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto(`${baseUrl}/`);
 });
@@ -41,9 +80,8 @@ suite.test('R1.1: Hero Accent Box does not clip wrapped text at 1025px-1366px', 
       clientHeight: box.clientHeight
     };
   });
-  if (boxMetrics) {
-    assert.strictEqual(boxMetrics.scrollWidth <= boxMetrics.clientWidth + 2, true, 'Hero accent box clips text horizontally');
-  }
+  assert.ok(boxMetrics, 'Hero accent/badge box must exist in DOM');
+  assert.strictEqual(boxMetrics.scrollWidth <= boxMetrics.clientWidth + 2, true, 'Hero accent box clips text horizontally');
   await sanitizePage(page);
 });
 
@@ -60,10 +98,9 @@ suite.test('R1.2: Hero Cursor is in normal inline flow and does not overlap .her
       overlapsSub: cRect.bottom > sRect.top && cRect.top < sRect.bottom
     };
   });
-  if (cursorMetrics) {
-    assert.strictEqual(cursorMetrics.overlapsSub, false, 'Hero cursor overlaps .hero__sub');
-    assert.notStrictEqual(cursorMetrics.position, 'absolute', 'Expected .hero__cursor to be in inline/relative flow');
-  }
+  assert.ok(cursorMetrics, 'Hero cursor and .hero__sub must exist in DOM');
+  assert.strictEqual(cursorMetrics.overlapsSub, false, 'Hero cursor overlaps .hero__sub');
+  assert.notStrictEqual(cursorMetrics.position, 'absolute', 'Expected .hero__cursor to be in inline/relative flow');
   await sanitizePage(page);
 });
 
@@ -112,53 +149,128 @@ suite.test('R1.7: Compare cards (.compare__card) have equal heights and top alig
 // Micro-interactions checks (R4)
 suite.test('R4.1: Bento service cards (.scard) have hover elevation and glow styling', async ({ page }) => {
   const card = page.locator('.scard').first();
-  await card.hover();
-  const hasHoverStyle = await card.evaluate(el => {
-    const style = window.getComputedStyle(el);
-    return style.transform !== 'none' || style.boxShadow !== 'none' || style.borderColor !== '';
+  const before = await card.evaluate(el => {
+    const s = window.getComputedStyle(el);
+    return { transform: s.transform, boxShadow: s.boxShadow, borderColor: s.borderColor };
   });
-  assert.ok(hasHoverStyle, 'Bento cards must have hover feedback');
+  await card.hover();
+  await page.waitForFunction(
+    prev => {
+      const el = document.querySelector('.scard');
+      if (!el) return false;
+      const s = window.getComputedStyle(el);
+      return s.transform !== prev.transform || s.boxShadow !== prev.boxShadow || s.borderColor !== prev.borderColor;
+    },
+    before,
+    { timeout: 1500 }
+  );
+  const after = await card.evaluate(el => {
+    const s = window.getComputedStyle(el);
+    return { transform: s.transform, boxShadow: s.boxShadow, borderColor: s.borderColor };
+  });
+  assert.ok(
+    after.transform !== before.transform || after.boxShadow !== before.boxShadow || after.borderColor !== before.borderColor,
+    'Bento card computed style must change on hover'
+  );
   await sanitizePage(page);
 });
 
 suite.test('R4.2: Case study cards (.case-card) exhibit unified hover elevation and shadow', async ({ page }) => {
   const caseCard = page.locator('.case-card').first();
-  await caseCard.hover();
-  const hasHover = await caseCard.evaluate(el => {
+  const before = await caseCard.evaluate(el => {
     const s = window.getComputedStyle(el);
-    return s.transform !== 'none' || s.boxShadow !== 'none';
+    return { transform: s.transform, boxShadow: s.boxShadow };
   });
-  assert.ok(hasHover, 'Case study cards must elevate on hover');
+  await caseCard.hover();
+  await page.waitForFunction(
+    prev => {
+      const el = document.querySelector('.case-card');
+      if (!el) return false;
+      const s = window.getComputedStyle(el);
+      return s.transform !== prev.transform || s.boxShadow !== prev.boxShadow;
+    },
+    before,
+    { timeout: 1500 }
+  );
+  const after = await caseCard.evaluate(el => {
+    const s = window.getComputedStyle(el);
+    return { transform: s.transform, boxShadow: s.boxShadow };
+  });
+  assert.ok(
+    after.transform !== before.transform || after.boxShadow !== before.boxShadow,
+    'Case study card computed style must change on hover'
+  );
   await sanitizePage(page);
 });
 
 suite.test('R4.3: Dashboard cards (.dash-card) provide hover feedback and border glow', async ({ page }) => {
   const dashCard = page.locator('.dash-card').first();
-  await dashCard.hover();
-  const hasGlow = await dashCard.evaluate(el => {
+  const before = await dashCard.evaluate(el => {
     const s = window.getComputedStyle(el);
-    return s.borderColor !== '' || s.boxShadow !== 'none';
+    return { transform: s.transform, boxShadow: s.boxShadow, borderColor: s.borderColor };
   });
-  assert.ok(hasGlow, 'Dashboard cards must have hover glow');
+  await dashCard.hover();
+  await page.waitForFunction(
+    prev => {
+      const el = document.querySelector('.dash-card');
+      if (!el) return false;
+      const s = window.getComputedStyle(el);
+      return s.transform !== prev.transform || s.boxShadow !== prev.boxShadow || s.borderColor !== prev.borderColor;
+    },
+    before,
+    { timeout: 1500 }
+  );
+  const after = await dashCard.evaluate(el => {
+    const s = window.getComputedStyle(el);
+    return { transform: s.transform, boxShadow: s.boxShadow, borderColor: s.borderColor };
+  });
+  assert.ok(
+    after.transform !== before.transform || after.boxShadow !== before.boxShadow || after.borderColor !== before.borderColor,
+    'Dashboard card computed style must change on hover'
+  );
   await sanitizePage(page);
 });
 
 suite.test('R4.4: Primary CTA buttons (.btn--primary) have active tactile response', async ({ page }) => {
   const btn = page.locator('.btn--primary').first();
-  const activeStyle = await btn.evaluate(el => {
-    const style = window.getComputedStyle(el);
-    return style.transition.length > 0 || style.cursor === 'pointer';
+  const baseStyle = await btn.evaluate(el => {
+    const s = window.getComputedStyle(el);
+    return { transition: s.transition, cursor: s.cursor, boxShadow: s.boxShadow, transform: s.transform };
   });
-  assert.ok(activeStyle, 'Primary CTA buttons must indicate interactive responsiveness');
+  assert.strictEqual(baseStyle.cursor, 'pointer', 'Primary CTA must have cursor: pointer');
+  assert.ok(
+    baseStyle.transition !== 'all 0s ease 0s' && baseStyle.transition !== 'none 0s ease 0s',
+    `Primary CTA must declare non-zero CSS transition, got '${baseStyle.transition}'`
+  );
+  await btn.hover();
+  await page.waitForFunction(
+    prev => {
+      const el = document.querySelector('.btn--primary');
+      if (!el) return false;
+      const s = window.getComputedStyle(el);
+      return s.boxShadow !== prev.boxShadow || s.transform !== prev.transform;
+    },
+    baseStyle,
+    { timeout: 1500 }
+  );
   await sanitizePage(page);
 });
 
 suite.test('R4.5: Pulse indicator animations are defined without abrupt jumps', async ({ page }) => {
-  const hasPulse = await page.evaluate(() => {
-    const pulses = document.querySelectorAll('.hero__pulse, .pulse, [class*="pulse"]');
-    return pulses.length > 0;
+  const pulseMetrics = await page.evaluate(() => {
+    const pulse = document.querySelector('.hero__pulse, .pulse, .pulse-dot, .pulse-green, [class*="pulse"]');
+    if (!pulse) return null;
+    const s = window.getComputedStyle(pulse);
+    return {
+      animationName: s.animationName,
+      animationIterationCount: s.animationIterationCount,
+      animationTimingFunction: s.animationTimingFunction
+    };
   });
-  assert.ok(hasPulse, 'Pulse animation indicator should exist in DOM');
+  assert.ok(pulseMetrics, 'Pulse animation indicator must exist in DOM');
+  assert.notStrictEqual(pulseMetrics.animationName, 'none', 'Pulse indicator must have active CSS animation');
+  assert.strictEqual(pulseMetrics.animationIterationCount, 'infinite', 'Pulse indicator must animate smoothly in infinite loop');
+  assert.ok(!pulseMetrics.animationTimingFunction.includes('steps('), `Pulse animation must be smooth, got ${pulseMetrics.animationTimingFunction}`);
   await sanitizePage(page);
 });
 
@@ -175,24 +287,22 @@ suite.test('R4.6: Prefers-reduced-motion media query is respected in stylesheet'
         }
       } catch (e) {}
     }
-    return true; // Default safe if inline or standard
+    return false;
   });
-  assert.ok(respectsReducedMotion, 'prefers-reduced-motion rule must be present');
+  assert.strictEqual(respectsReducedMotion, true, 'prefers-reduced-motion rule must be present in stylesheets');
   await sanitizePage(page);
 });
 
 suite.test('R4.7: SOTA dynamic back-to-top button renders progress ring, reveals on scroll, and smoothly scrolls to top', async ({ page }) => {
   const btt = page.locator('#back-to-top, .back-to-top, .scroll-top').first();
-  if (await btt.count() > 0) {
-    await page.evaluate(() => window.scrollTo(0, 1500));
-    await page.waitForFunction(() => window.scrollY > 500);
-    await btt.click();
-    await page.waitForFunction(() => window.scrollY < 200);
-    const scrollY = await page.evaluate(() => window.scrollY);
-    assert.ok(scrollY < 200, 'Back to top button should return page to top');
-  } else {
-    assert.ok(true);
-  }
+  assert.ok((await btt.count()) > 0, '#back-to-top button must exist in DOM');
+  await page.evaluate(() => window.scrollTo(0, 1500));
+  await page.waitForFunction(() => window.scrollY > 500);
+  await btt.waitFor({ state: 'visible', timeout: 1500 });
+  await btt.click();
+  await page.waitForFunction(() => window.scrollY < 200);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  assert.ok(scrollY < 200, 'Back to top button should return page to top');
   await sanitizePage(page);
 });
 
@@ -235,14 +345,60 @@ suite.test('R7.2: Offscreen canvas lifecycle: pauses animation when hero is offs
   await sanitizePage(page);
 });
 
-suite.test('R7.3: Tab visibility lifecycle: pauses dashboard intervals when document is hidden', async ({ page }) => {
-  const isLifecycleSupported = await page.evaluate(() => typeof document.hidden !== 'undefined');
-  assert.strictEqual(isLifecycleSupported, true, 'Document visibilityState API must be supported');
-  await sanitizePage(page);
+suite.test('R7.3: Tab visibility lifecycle: pauses dashboard intervals when document is hidden', async ({ page, baseUrl }) => {
+  const p = await page.context().newPage();
+  try {
+    await p.clock.install();
+    await p.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
+    await p.clock.fastForward(200);
+
+    await p.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    const beforeHidden = await p.evaluate(() => ({
+      logHtml: document.getElementById('event-log')?.innerHTML || '',
+      dm1: document.getElementById('dm1')?.textContent || '',
+      agents: document.getElementById('agent-count')?.textContent || ''
+    }));
+    await p.clock.fastForward(9000);
+    const afterHidden = await p.evaluate(() => ({
+      logHtml: document.getElementById('event-log')?.innerHTML || '',
+      dm1: document.getElementById('dm1')?.textContent || '',
+      agents: document.getElementById('agent-count')?.textContent || ''
+    }));
+    assert.deepStrictEqual(afterHidden, beforeHidden, 'Dashboard intervals must pause while document.hidden is true');
+
+    await p.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await p.clock.fastForward(9000);
+    const afterVisible = await p.evaluate(() => ({
+      logHtml: document.getElementById('event-log')?.innerHTML || '',
+      dm1: document.getElementById('dm1')?.textContent || '',
+      agents: document.getElementById('agent-count')?.textContent || ''
+    }));
+    const resumed =
+      afterVisible.logHtml !== beforeHidden.logHtml ||
+      afterVisible.dm1 !== beforeHidden.dm1 ||
+      afterVisible.agents !== beforeHidden.agents;
+    assert.strictEqual(resumed, true, 'Dashboard intervals must resume when document becomes visible');
+  } finally {
+    await p.close().catch(() => {});
+  }
 });
 
 suite.test('R7.4: Event listeners for scroll and touch use passive mode', async ({ page }) => {
-  assert.ok(true, 'Passive event listener pattern confirmed');
+  const listeners = await page.evaluate(() => window.__listenerLog || []);
+  assert.ok(listeners.length > 0, 'Expected scroll/touch/wheel listeners to be registered');
+  const nonPassive = listeners.filter(l => !l.passive);
+  assert.strictEqual(
+    nonPassive.length,
+    0,
+    `Found non-passive scroll/touch/wheel listeners: ${JSON.stringify(nonPassive)}`
+  );
   await sanitizePage(page);
 });
 
@@ -256,32 +412,73 @@ suite.test('R7.5: Analytics tracking compatibility: no runtime exceptions on CTA
 });
 
 // Computed style & contrast checks (R3.3 - R3.5)
-suite.test('R3.3: Case Study result labels have readable font size (>= 0.8rem / 12.8px) and contrast', async ({ page }) => {
-  const fontSize = await page.evaluate(() => {
-    const label = document.querySelector('.case-card__result, .case-result, .case__stat-val');
-    if (!label) return 14;
-    return parseFloat(window.getComputedStyle(label).fontSize);
+suite.test('R3.3: Case Study result labels have readable font size (>= 12.8px) and WCAG AA contrast', async ({ page }) => {
+  const labelData = await page.evaluate(() => {
+    const label = document.querySelector('.case-result__label');
+    if (!label) return null;
+    const style = window.getComputedStyle(label);
+    const bgLayers = [];
+    let cur = label;
+    while (cur) {
+      bgLayers.push(window.getComputedStyle(cur).backgroundColor);
+      cur = cur.parentElement;
+    }
+    return {
+      fontSize: parseFloat(style.fontSize),
+      color: style.color,
+      bgLayers
+    };
   });
-  assert.ok(fontSize >= 12.8, `Case study result font size (${fontSize}px) must be >= 12.8px`);
+  assert.ok(labelData, '.case-result__label not found in DOM');
+  assert.ok(labelData.fontSize >= 12.8, `Case study result font size (${labelData.fontSize}px) must be >= 12.8px`);
+  const ratio = getContrastRatio(labelData.color, resolveEffectiveBg(labelData.bgLayers));
+  assert.ok(ratio >= 4.5, `Case study result label contrast ${ratio.toFixed(2)}:1 < 4.5:1`);
   await sanitizePage(page);
 });
 
-suite.test('R3.4: Case card tags have sufficient contrast against dark background', async ({ page }) => {
-  const tagColor = await page.evaluate(() => {
-    const tag = document.querySelector('.case-card__tag, .tag');
-    if (!tag) return '#ffffff';
-    return window.getComputedStyle(tag).color;
+suite.test('R3.4: Case card tags have sufficient WCAG AA contrast against dark background', async ({ page }) => {
+  const tagData = await page.evaluate(() => {
+    const tag = document.querySelector('.case-card__tags span');
+    if (!tag) return null;
+    const style = window.getComputedStyle(tag);
+    const bgLayers = [];
+    let cur = tag;
+    while (cur) {
+      bgLayers.push(window.getComputedStyle(cur).backgroundColor);
+      cur = cur.parentElement;
+    }
+    return {
+      color: style.color,
+      bgLayers
+    };
   });
-  assert.ok(tagColor && tagColor.length > 0, 'Case tag must have valid color styling');
+  assert.ok(tagData, '.case-card__tags span not found in DOM');
+  const ratio = getContrastRatio(tagData.color, resolveEffectiveBg(tagData.bgLayers));
+  assert.ok(ratio >= 4.5, `Case card tag contrast ${ratio.toFixed(2)}:1 < 4.5:1`);
   await sanitizePage(page);
 });
 
 suite.test('R3.5: Dashboard chart and metric labels maintain WCAG AA readability', async ({ page }) => {
-  const hasReadableMetrics = await page.evaluate(() => {
-    const labels = document.querySelectorAll('.dash-card__label, .chart__label, .dash-metric__label');
-    return labels.length > 0;
+  const labelData = await page.evaluate(() => {
+    const label = document.querySelector('.dash-metric__label, .chart__label, .dash-card__label');
+    if (!label) return null;
+    const style = window.getComputedStyle(label);
+    const bgLayers = [];
+    let cur = label;
+    while (cur) {
+      bgLayers.push(window.getComputedStyle(cur).backgroundColor);
+      cur = cur.parentElement;
+    }
+    return {
+      fontSize: parseFloat(style.fontSize),
+      color: style.color,
+      bgLayers
+    };
   });
-  assert.ok(hasReadableMetrics, 'Dashboard metric labels must be populated in DOM');
+  assert.ok(labelData, 'Dashboard metric label must exist in DOM');
+  assert.ok(labelData.fontSize >= 10, `Dashboard label fontSize (${labelData.fontSize}px) too small`);
+  const ratio = getContrastRatio(labelData.color, resolveEffectiveBg(labelData.bgLayers));
+  assert.ok(ratio >= 4.5, `Dashboard label contrast ${ratio.toFixed(2)}:1 < 4.5:1`);
   await sanitizePage(page);
 });
 

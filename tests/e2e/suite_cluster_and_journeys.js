@@ -50,7 +50,7 @@ suite.test('Responsive Viewports: Zero horizontal overflow across 7 device break
 });
 
 // Service cluster navigation & FAQ
-suite.test('E2E-1: Bento cards on homepage navigate to all 5 service landing pages', async ({ page, baseUrl }) => {
+suite.test('E2E-1: Bento cards on homepage navigate to all 7 service landing pages', async ({ page, baseUrl }) => {
   await page.goto(`${baseUrl}/`);
   for (const svc of CLUSTER_SERVICES) {
     const cardLink = page.locator(`a[href="/services/${svc.slug}/"]`).first();
@@ -59,7 +59,7 @@ suite.test('E2E-1: Bento cards on homepage navigate to all 5 service landing pag
   await sanitizePage(page, baseUrl);
 });
 
-suite.test('E2E-2: Bento cards on /services/ hub navigate to all 5 service landing pages', async ({ page, baseUrl }) => {
+suite.test('E2E-2: Bento cards on /services/ hub navigate to all 7 service landing pages', async ({ page, baseUrl }) => {
   await page.goto(`${baseUrl}/services/`);
   for (const svc of CLUSTER_SERVICES) {
     const cardLink = page.locator(`a[href="/services/${svc.slug}/"]`).first();
@@ -72,12 +72,11 @@ suite.test('E2E-2: Bento cards on /services/ hub navigate to all 5 service landi
 suite.test('E2E-5: FAQ accordion opens and closes smoothly without collisions', async ({ page, baseUrl }) => {
   await page.goto(`${baseUrl}/services/system-integration/`);
   const firstFaqHeader = page.locator('.faq-item__header').first();
-  if (await firstFaqHeader.count() > 0) {
-    await firstFaqHeader.click();
-    assert.strictEqual(await firstFaqHeader.getAttribute('aria-expanded'), 'true');
-    await firstFaqHeader.click();
-    assert.strictEqual(await firstFaqHeader.getAttribute('aria-expanded'), 'false');
-  }
+  assert.ok((await firstFaqHeader.count()) > 0, 'Expected .faq-item__header on /services/system-integration/');
+  await firstFaqHeader.click();
+  assert.strictEqual(await firstFaqHeader.getAttribute('aria-expanded'), 'true');
+  await firstFaqHeader.click();
+  assert.strictEqual(await firstFaqHeader.getAttribute('aria-expanded'), 'false');
   await page.goto(`${baseUrl}/`);
   await sanitizePage(page, baseUrl);
 });
@@ -106,7 +105,7 @@ suite.test('E2E-7: Compare cards on /services/automated-reporting/ have equal he
   await sanitizePage(page, baseUrl);
 });
 
-suite.test('E2E-3: Service cluster pages have zero horizontal overflow on mobile viewports (320px, 375px)', async ({ page, baseUrl }) => {
+suite.test('E2E-3: Service cluster pages have zero horizontal overflow across responsive viewports', async ({ page, baseUrl }) => {
   const viewports = [
     { width: 320, height: 600 },
     { width: 375, height: 667 },
@@ -114,66 +113,84 @@ suite.test('E2E-3: Service cluster pages have zero horizontal overflow on mobile
     { width: 1440, height: 900 }
   ];
 
-  for (const svc of CLUSTER_SERVICES) {
-    await page.goto(`${baseUrl}/services/${svc.slug}/`);
-    for (const vp of viewports) {
-      await page.setViewportSize(vp);
-      const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-      assert.strictEqual(hasOverflow, false, `Page /services/${svc.slug}/ has overflow at ${vp.width}px`);
-    }
+  const ctx = page.context();
+  const workersCount = Math.min(4, CLUSTER_SERVICES.length);
+  const pages = await Promise.all(Array.from({ length: workersCount }, () => ctx.newPage()));
+  let idx = 0;
+
+  try {
+    await Promise.all(
+      pages.map(async workerPage => {
+        while (idx < CLUSTER_SERVICES.length) {
+          const svc = CLUSTER_SERVICES[idx++];
+          await workerPage.goto(`${baseUrl}/services/${svc.slug}/`, { waitUntil: 'domcontentloaded' });
+          for (const vp of viewports) {
+            await workerPage.setViewportSize(vp);
+            const hasOverflow = await workerPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+            assert.strictEqual(hasOverflow, false, `Page /services/${svc.slug}/ has overflow at ${vp.width}px`);
+          }
+        }
+      })
+    );
+  } finally {
+    await Promise.all(pages.map(p => p.close().catch(() => {})));
   }
-  await page.goto(`${baseUrl}/`);
   await sanitizePage(page, baseUrl);
 });
 
 // Cross-feature interactions
 suite.test('Cross-Feature Interactions: Scroll, slider touch, clean pushState, typewriter resize & form focus', async ({ page, baseUrl }) => {
-  await page.goto(`${baseUrl}/`);
+  if (!page.url().startsWith(baseUrl) || (await page.locator('#calculator').count()) === 0) {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
+  }
 
   // Interaction 1: Navigation link click while actively scrolling
   await page.evaluate(() => window.scrollTo(0, 400));
   const calcLink = page.locator('.nav__links a[href*="calculator"], .nav__link[href*="calculator"]').first();
-  if (await calcLink.count() > 0) {
-    await calcLink.click({ force: true });
-    assert.ok(true);
-  }
+  assert.ok((await calcLink.count()) > 0, 'Calculator navigation link must exist');
+  await calcLink.click();
+  await page.waitForFunction(() => window.scrollY > 100 || window.location.pathname.includes('calculator'));
 
   // Interaction 2: Slider touch interaction on 375px mobile viewport prevents horizontal displacement
   await page.setViewportSize({ width: 375, height: 667 });
   const slider = page.locator('#slider-employees');
-  if (await slider.count() > 0) {
-    await slider.hover();
-    const hasDisplacement = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    assert.strictEqual(hasDisplacement, false, 'Slider interaction displaced page horizontally');
-  }
+  assert.ok((await slider.count()) > 0, '#slider-employees must exist');
+  await slider.hover();
+  const hasDisplacement = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert.strictEqual(hasDisplacement, false, 'Slider interaction displaced page horizontally');
 
   // Interaction 5: Typewriter phrase cycling while viewport resizes across desktop breakpoint
   await page.setViewportSize({ width: 1200, height: 800 });
   const typedEl = page.locator('#typed-text');
-  if (await typedEl.count() > 0) {
-    await page.setViewportSize({ width: 800, height: 600 });
-    assert.ok(true);
-  }
+  assert.ok((await typedEl.count()) > 0, '#typed-text must exist');
+  await page.setViewportSize({ width: 800, height: 600 });
+  const typedAfterResize = await typedEl.textContent();
+  assert.ok(typedAfterResize && typedAfterResize.trim().length > 0, 'Typewriter text must remain populated after resize');
 
   // Interaction 6: Contact form inputs focus without fixed header occlusion
   await page.setViewportSize({ width: 1200, height: 800 });
   const nameInput = page.locator('#contact-name');
-  if (await nameInput.count() > 0) {
-    await nameInput.focus();
-    assert.ok(true);
-  }
+  assert.ok((await nameInput.count()) > 0, '#contact-name must exist');
+  await nameInput.focus();
+  const focusMetrics = await page.evaluate(() => {
+    const el = document.getElementById('contact-name');
+    const r = el ? el.getBoundingClientRect() : null;
+    return { activeId: document.activeElement?.id, top: r ? r.top : -1 };
+  });
+  assert.strictEqual(focusMetrics.activeId, 'contact-name', '#contact-name must receive focus');
+  assert.ok(focusMetrics.top >= 60, `Focused #contact-name occluded by header (top=${focusMetrics.top}px)`);
 
   await sanitizePage(page, baseUrl);
 });
 
 // Full user journeys (1 to 5)
 suite.test('Journey 1: First-time visitor lands, observes hero typewriter and examines live dashboard', async ({ page, baseUrl }) => {
-  await page.goto(`${baseUrl}/`);
+  await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
   const heroTitle = await page.locator('.hero__title').textContent();
   assert.ok(heroTitle.includes('Внедрение ИИ'), 'Hero title must be present');
 
-  const typedText = await page.locator('#typed-text').textContent().catch(() => '');
-  assert.ok(typeof typedText === 'string', 'Typewriter element present');
+  const typedText = await page.locator('#typed-text').textContent();
+  assert.ok(typedText && typedText.trim().length > 0, 'Typewriter element must contain active phrase');
 
   const dashboard = page.locator('#dashboard, .dashboard').first();
   await dashboard.scrollIntoViewIfNeeded();
@@ -183,20 +200,18 @@ suite.test('Journey 1: First-time visitor lands, observes hero typewriter and ex
 
 suite.test('Journey 2: Service exploration - user navigates to services bento grid and inspects offerings', async ({ page }) => {
   const servicesLink = page.locator('.nav__links a, .nav__link', { hasText: 'Услуги' }).first();
-  if (await servicesLink.count() > 0) {
-    await servicesLink.click({ force: true });
-    await page.waitForFunction(() => {
-      const el = document.getElementById('services');
-      if (!el) return true;
-      const r = el.getBoundingClientRect();
-      return r.top >= -50 && r.top <= window.innerHeight;
-    }).catch(() => {});
-  }
+  assert.ok((await servicesLink.count()) > 0, 'Services navigation link must exist');
+  await servicesLink.click();
+  await page.waitForFunction(() => {
+    const el = document.getElementById('services');
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.top >= -50 && r.top <= window.innerHeight;
+  });
   const firstCard = page.locator('.scard').first();
-  if (await firstCard.count() > 0) {
-    await firstCard.hover();
-    assert.ok(await firstCard.isVisible(), 'Bento service card visible');
-  }
+  assert.ok((await firstCard.count()) > 0, 'At least one .scard service card must exist');
+  await firstCard.hover();
+  assert.strictEqual(await firstCard.isVisible(), true, 'Bento service card must be visible');
   await sanitizePage(page);
 });
 
@@ -213,11 +228,16 @@ suite.test('Journey 3: Executive ROI calculation with custom parameters and lead
     }
   });
 
+  const roiCost = await page.locator('#roi-cost').textContent();
+  assert.ok(roiCost && !roiCost.includes('NaN') && roiCost.includes('₽'), `Invalid ROI cost output: ${roiCost}`);
+
   const calcCta = page.locator('.roi__cta-block a, .roi a[href*="contact"]').first();
-  if (await calcCta.count() > 0) {
-    await calcCta.click({ force: true });
-  }
-  assert.ok(true, 'ROI lead capture transition completed');
+  assert.ok((await calcCta.count()) > 0, 'Calculator lead capture CTA must exist');
+  await calcCta.click();
+  await page.waitForFunction(() => {
+    const c = document.getElementById('contact');
+    return Boolean(c && c.getBoundingClientRect().top < window.innerHeight);
+  });
   await sanitizePage(page);
 });
 
@@ -231,23 +251,20 @@ suite.test('Journey 4: Deep linking via clean URL /cases with browser back/forwa
 
 suite.test('Journey 5: Mobile user complete lead flow on 375px viewport', async ({ page, baseUrl }) => {
   await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto(`${baseUrl}/`);
+  await page.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
 
   const burger = page.locator('#burger, .nav__burger').first();
-  if (await burger.count() > 0) {
-    await burger.click({ force: true });
-    await page.waitForFunction(() => document.querySelector('.nav__links')?.classList.contains('active')).catch(() => {});
-    const navContact = page.locator('.nav__links a[href*="contact"]').first();
-    if (await navContact.count() > 0) {
-      await navContact.dispatchEvent('click').catch(() => navContact.click({ force: true }));
-    }
-  }
+  assert.ok((await burger.count()) > 0, 'Mobile burger button must exist');
+  await burger.click({ force: true });
+  await page.waitForFunction(() => document.querySelector('.nav__links')?.classList.contains('active'));
+  const navContact = page.locator('.nav__links a[href*="contact"]').first();
+  assert.ok((await navContact.count()) > 0, 'Mobile nav contact link must exist');
+  await navContact.dispatchEvent('click');
 
   const nameInput = page.locator('#contact-name');
-  if (await nameInput.count() > 0) {
-    await nameInput.fill('Алексей');
-    assert.strictEqual(await nameInput.inputValue(), 'Алексей');
-  }
+  assert.ok((await nameInput.count()) > 0, '#contact-name must exist');
+  await nameInput.fill('Алексей');
+  assert.strictEqual(await nameInput.inputValue(), 'Алексей');
   await sanitizePage(page, baseUrl);
 });
 

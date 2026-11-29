@@ -136,7 +136,7 @@ async function main() {
     totalPassing += secRes.passedChecks;
     totalFailing += secRes.failedChecks;
 
-    const sslRes = await runSslAuditSuite();
+    const sslRes = await runSslAuditSuite({ live: args.includes('--live') });
     totalTests += sslRes.passed + sslRes.failed;
     totalPassing += sslRes.passed;
     totalFailing += sslRes.failed;
@@ -219,8 +219,17 @@ async function main() {
             viewport: { width: 1440, height: 900 },
             locale: 'ru-RU'
           });
+          await context.addInitScript(() => {
+            try {
+              const style = document.createElement('style');
+              style.textContent = '* { scroll-behavior: auto !important; }';
+              if (document.head) document.head.appendChild(style);
+              else document.addEventListener('DOMContentLoaded', () => document.head.appendChild(style));
+            } catch (e) {}
+          });
           await context.route(/.*mc\.yandex\.ru.*/, route => route.abort());
           const page = await context.newPage();
+          page._scrollBehaviorInit = true;
 
           await page.route(/.*(formsubmit\.co|api\.web3forms\.com).*/, async route => {
             const req = route.request();
