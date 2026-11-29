@@ -6,7 +6,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 import sys
 from pathlib import Path
 from bs4 import BeautifulSoup
@@ -20,20 +19,13 @@ PRUNE_SECTIONS = ("calculator", "compare", "services", "cases", "pricing", "dash
 
 def get_css_hash() -> str:
     raw = CSS_PATH.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    return hashlib.sha256(raw).hexdigest()[:8]
+    return hashlib.md5(raw).hexdigest()[:8]
 
 
 def _prepare_base_soup(
     master_html: str, css_hash: str, title: str, desc: str, keywords: str, canonical: str
 ) -> BeautifulSoup:
     soup = BeautifulSoup(master_html, "html.parser")
-
-    for old_link in soup.find_all("link", href=re.compile(r"/assets/css/styles\.min\.css")):
-        parent = old_link.parent
-        if parent and parent.name == "noscript":
-            parent.decompose()
-        else:
-            old_link.decompose()
 
     app_style = soup.find("style", id="app-styles")
     if app_style:

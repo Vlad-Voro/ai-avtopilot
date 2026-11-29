@@ -70,21 +70,19 @@ def build_case_page(case_key: str) -> str:
     else:
         css_hash = "03f2d5b5"
 
-    for old_link in soup.find_all("link", href=re.compile(r"/assets/css/styles\.min\.css")):
-        parent = old_link.parent
-        if parent and parent.name == "noscript":
-            parent.decompose()
-        else:
-            old_link.decompose()
-
     app_style = soup.find("style", attrs={"id": "app-styles"})
-    new_link = soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}")
     if app_style:
+        new_link = soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}")
         app_style.replace_with(new_link)
     else:
-        head = soup.find("head")
-        if head:
-            head.append(new_link)
+        css_link = soup.find("link", href=re.compile(r"/assets/css/styles\.min\.css"))
+        if css_link:
+            css_link["href"] = f"/assets/css/styles.min.css?v={css_hash}"
+        else:
+            head = soup.find("head")
+            if head:
+                new_link = soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}")
+                head.append(new_link)
 
     # 1. Update Head metadata
     title_tag = soup.find("title")

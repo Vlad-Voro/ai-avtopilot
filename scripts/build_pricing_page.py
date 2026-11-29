@@ -15,7 +15,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from pricing_block import PRICE_RANGE_TEXT, get_offer_catalog_items, render_pricing_section
-from sync_pages import _build_terminal_wrap, replace_app_styles_with_css
+from sync_pages import _build_terminal_wrap
 
 PRICING_URL = "https://ai-avtopilot.ru/pricing/"
 PRICING_TITLE = "Цены на внедрение ИИ-агентов в 1С | АвтоПилот"
@@ -234,7 +234,10 @@ def build_pricing_page() -> Path:
     soup = BeautifulSoup(index_path.read_text(encoding="utf-8"), "html.parser")
 
     # 1. Swap inline #app-styles for cached external styles.min.css
-    replace_app_styles_with_css(soup, css_hash)
+    app_styles = soup.find("style", id="app-styles")
+    if app_styles:
+        link_tag = soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}")
+        app_styles.replace_with(link_tag)
 
     # 2. Update title, canonical, meta description, OG & Twitter
     if soup.title:
