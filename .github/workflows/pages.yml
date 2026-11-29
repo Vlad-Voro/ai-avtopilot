@@ -3,6 +3,17 @@ name: Deploy Static Site to GitHub Pages
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - '.vercelignore'
+      - '.gitignore'
+      - 'push_to_github.ps1'
+      - 'bot/**'
+      - 'cloudflare-worker/**'
+      - 'data/**'
+      - 'tests/**'
+      - 'tmp/**'
+      - '.github/workflows/healthcheck.yml'
   workflow_dispatch:
 
 permissions:

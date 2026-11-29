@@ -31,20 +31,22 @@ jobs:
       - name: Live Production Ping & Edge Status
         run: |
           echo "Checking https://ai-avtopilot.ru/ status and full download..."
-          curl -v -m 20 -A "Mozilla/5.0 (HealthCheckBot)" https://ai-avtopilot.ru/ -o live_full.html
-          SIZE=$(wc -c < live_full.html)
-          echo "Downloaded size: $SIZE bytes"
-          if [ "$SIZE" -lt 50000 ]; then
-            echo "Error: Downloaded size too small ($SIZE bytes)!"
-            exit 1
-          fi
-          curl -s -f -m 15 -A "Mozilla/5.0 (HealthCheckBot)" https://ai-avtopilot.ru/ -o live_page.html
+          curl -sS -f -m 20 -A "Mozilla/5.0 (HealthCheckBot)" https://ai-avtopilot.ru/ -o live_page.html
           SIZE=$(wc -c < live_page.html)
           echo "Downloaded full live page: $SIZE bytes"
           if [ "$SIZE" -lt 50000 ]; then
             echo "Error: Page download was truncated ($SIZE bytes)!"
             exit 1
           fi
+          for url in \
+            "https://ai-avtopilot.ru/services/" \
+            "https://ai-avtopilot.ru/pricing/" \
+            "https://ai-avtopilot.ru/sitemap.xml"; do
+            echo "Checking $url..."
+            curl -sS -f -m 15 -A "Mozilla/5.0 (HealthCheckBot)" "$url" -o /dev/null
+          done
+          echo "Checking Cloudflare Worker gateway /status..."
+          curl -sS -f -m 15 https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev/status | grep -qE '"status"\s*:\s*"active"'
 
       - name: Alert Telegram on Failure
         if: failure()
