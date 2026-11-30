@@ -367,17 +367,34 @@ SUBPAGES_SPEC = {
 }
 
 
+CRITICAL_CSS_PATH = os.path.join(ROOT_DIR, "assets", "css", "critical.min.css")
+BELOW_CSS_PATH = os.path.join(ROOT_DIR, "assets", "css", "below.min.css")
 JS_PATH = os.path.join(ROOT_DIR, "assets", "index-Bx30wa4i.js")
+SERVICE_UI_JS_PATH = os.path.join(ROOT_DIR, "assets", "service-ui.min.js")
+
+_NON_CRIT_FONT_PRELOADS = (
+    "Outfit-600-14.woff2",
+    "Inter-400-5.woff2",
+    "JetBrainsMono-400-8.woff2",
+    "JetBrainsMono-400-12.woff2",
+)
+
+
+def _file_sha8(path: str) -> str:
+    raw = open(path, "rb").read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(raw).hexdigest()[:8]
 
 
 def get_css_hash() -> str:
-    raw = open(CSS_PATH, "rb").read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    return hashlib.sha256(raw).hexdigest()[:8]
+    return _file_sha8(BELOW_CSS_PATH if os.path.isfile(BELOW_CSS_PATH) else CSS_PATH)
 
 
 def get_js_hash() -> str:
-    raw = open(JS_PATH, "rb").read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    return hashlib.sha256(raw).hexdigest()[:8]
+    return _file_sha8(JS_PATH)
+
+
+def get_service_ui_hash() -> str:
+    return _file_sha8(SERVICE_UI_JS_PATH) if os.path.isfile(SERVICE_UI_JS_PATH) else get_js_hash()
 
 
 def get_inline_css() -> str:
@@ -385,22 +402,47 @@ def get_inline_css() -> str:
         return f.read().strip()
 
 
+def get_critical_css() -> str:
+    target = CRITICAL_CSS_PATH if os.path.isfile(CRITICAL_CSS_PATH) else CSS_PATH
+    with open(target, "r", encoding="utf-8") as f:
+        return f.read().strip()
+
+
 def sync_head_assets(soup: BeautifulSoup, css_hash: str | None = None, js_hash: str | None = None) -> None:
-    """Inlines canonical styles.min.css into #app-styles (0 render-blocking CSS hops) and defers core JS."""
+    """Inlines critical CSS into #app-styles, defers below.min.css + core JS, and keeps critical Inter preloads first."""
+    css_hash = css_hash or get_css_hash()
     js_hash = js_hash or get_js_hash()
+    async_css_name = "below.min.css" if os.path.isfile(BELOW_CSS_PATH) else "styles.min.css"
+    target_css = f"/assets/css/{async_css_name}?v={css_hash}"
     target_js = f"/assets/index-Bx30wa4i.js?v={js_hash}"
-    inline_css = get_inline_css()
+    critical_css = get_critical_css()
 
     first_css_link = None
-    for old_link in list(soup.find_all("link", href=lambda h: isinstance(h, str) and "styles.min.css" in h)):
+    for old_link in list(
+        soup.find_all("link", href=lambda h: isinstance(h, str) and ("styles.min.css" in h or "below.min.css" in h))
+    ):
+        if old_link.get("id") == "app-styles-async":
+            old_link.decompose()
+            continue
         if first_css_link is None:
             first_css_link = old_link
         else:
             old_link.decompose()
 
+    for old_ns in list(soup.find_all("noscript", attrs={"id": "app-styles-noscript"})):
+        old_ns.decompose()
+
+    font_preloads = []
+    for link in list(soup.find_all("link", attrs={"as": "font"})):
+        href = link.get("href") or ""
+        if any(name in href for name in _NON_CRIT_FONT_PRELOADS):
+            link.decompose()
+        else:
+            font_preloads.append(link.extract())
+
     app_style = soup.find("style", attrs={"id": "app-styles"})
     new_style = soup.new_tag("style", id="app-styles")
-    new_style.string = inline_css
+    new_style.string = critical_css
     if app_style:
         app_style.replace_with(new_style)
         if first_css_link:
@@ -410,6 +452,24 @@ def sync_head_assets(soup: BeautifulSoup, css_hash: str | None = None, js_hash: 
     elif soup.head:
         soup.head.append(new_style)
 
+    for fp in font_preloads:
+        new_style.insert_before(fp)
+
+    async_link = soup.new_tag(
+        "link",
+        id="app-styles-async",
+        rel="stylesheet",
+        href=target_css,
+        media="print",
+        onload="this.onload=null;var s=this;setTimeout(function(){s.media='all'},0)",
+    )
+    ns_tag = soup.new_tag("noscript", id="app-styles-noscript")
+    ns_link = soup.new_tag("link", rel="stylesheet", href=target_css)
+    ns_tag.append(ns_link)
+
+    new_style.insert_after(async_link)
+    async_link.insert_after(ns_tag)
+
     for script_tag in soup.find_all("script", src=lambda s: isinstance(s, str) and "index-Bx30wa4i.js" in s):
         script_tag.attrs.pop("type", None)
         script_tag.attrs.pop("crossorigin", None)
@@ -417,13 +477,35 @@ def sync_head_assets(soup: BeautifulSoup, css_hash: str | None = None, js_hash: 
         script_tag["src"] = target_js
 
 
-def sync_standalone_html_assets(html_text: str, inline_css: str, js_hash: str) -> str:
-    """Syncs inline #app-styles and core JS hash in hand-maintained HTML pages without BeautifulSoup reformatting."""
-    style_tag = f'<style id="app-styles">{inline_css}</style>'
+def sync_standalone_html_assets(
+    html_text: str,
+    inline_css: str | None = None,
+    js_hash: str | None = None,
+    css_hash: str | None = None,
+) -> str:
+    """Syncs inline critical #app-styles, async below.min.css, font preloads, and core JS hash without BeautifulSoup reformatting."""
+    css_hash = css_hash or get_css_hash()
+    js_hash = js_hash or get_js_hash()
+    critical_css = get_critical_css() if os.path.isfile(CRITICAL_CSS_PATH) else (inline_css or get_inline_css())
+    async_css_name = "below.min.css" if os.path.isfile(BELOW_CSS_PATH) else "styles.min.css"
+    target_css = f"/assets/css/{async_css_name}?v={css_hash}"
+
+    html_text = re.sub(r'\s*<link[^>]+id="app-styles-async"[^>]*>\s*', "\n", html_text, flags=re.S)
+    html_text = re.sub(r'\s*<noscript[^>]+id="app-styles-noscript"[^>]*>.*?</noscript>\s*', "\n", html_text, flags=re.S)
+    for dropped in _NON_CRIT_FONT_PRELOADS:
+        html_text = re.sub(rf"[ \t]*<link[^>]+{re.escape(dropped)}[^>]*/?>\r?\n?", "", html_text)
+
+    style_block = (
+        f'<style id="app-styles">{critical_css}</style>\n'
+        f'  <link id="app-styles-async" rel="stylesheet" href="{target_css}" media="print" onload="this.onload=null;var s=this;setTimeout(function(){{s.media=\'all\'}},0)" />\n'
+        f'  <noscript id="app-styles-noscript"><link rel="stylesheet" href="{target_css}" /></noscript>'
+    )
     if re.search(r'<style\s+id="app-styles">.*?</style>', html_text, re.S):
-        html_text = re.sub(r'<style\s+id="app-styles">.*?</style>', lambda _: style_tag, html_text, count=1, flags=re.S)
+        html_text = re.sub(
+            r'<style\s+id="app-styles">.*?</style>', lambda _: style_block, html_text, count=1, flags=re.S
+        )
     elif re.search(r"<link[^>]+styles\.min\.css[^>]*/?>", html_text):
-        html_text = re.sub(r"<link[^>]+styles\.min\.css[^>]*/?>", lambda _: style_tag, html_text, count=1)
+        html_text = re.sub(r"<link[^>]+styles\.min\.css[^>]*/?>", lambda _: style_block, html_text, count=1)
 
     html_text = re.sub(
         r"/assets/index-Bx30wa4i\.js(?:\?v=[a-f0-9]+)?", f"/assets/index-Bx30wa4i.js?v={js_hash}", html_text
@@ -990,7 +1072,7 @@ def main() -> None:
         if os.path.isfile(fpath):
             with open(fpath, "r", encoding="utf-8") as f:
                 orig = f.read()
-            updated = sync_standalone_html_assets(orig, inline_css, js_hash)
+            updated = sync_standalone_html_assets(orig, inline_css, js_hash, css_hash=css_hash)
             if updated != orig:
                 with open(fpath, "w", encoding="utf-8") as f:
                     f.write(updated)

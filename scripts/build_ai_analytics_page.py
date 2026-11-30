@@ -22,8 +22,8 @@ PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
-from other_services_block import render_other_services_section, get_other_services_carousel_js
-from sync_pages import get_css_hash, get_js_hash, sync_head_assets
+from other_services_block import render_other_services_section
+from sync_pages import get_css_hash, get_js_hash, get_service_ui_hash, sync_head_assets
 
 INDEX_PATH = os.path.join(PROJECT_DIR, "index.html")
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "services", "ai-analytics")
@@ -871,9 +871,9 @@ if body:
           }});
         }});
       }});
-{get_other_services_carousel_js()}
     }});
     </script>
+    <script defer data-other-only="1" src="/assets/service-ui.min.js?v={get_service_ui_hash()}"></script>
     """,
         "html.parser",
     )

@@ -28,9 +28,9 @@ OUTPUT_BASE = ROOT_DIR / "services"
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
-from other_services_block import render_other_services_section, get_other_services_carousel_js
+from other_services_block import render_other_services_section
 from pricing_block import PRICE_RANGE_TEXT, get_offer_catalog_items, render_pricing_section
-from sync_pages import get_inline_css, get_js_hash
+from sync_pages import get_critical_css, get_css_hash, get_js_hash, get_service_ui_hash
 
 
 def format_rub(val: int) -> str:
@@ -60,7 +60,6 @@ def generate_service_html(data: dict) -> str:
     agent_cards = data.get("agent_cards", [])
     faq_items = data["faq"]
     other_services_html = render_other_services_section(slug)
-    other_services_js = get_other_services_carousel_js()
     service_to_guide = {
         "system-integration": ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами"),
         "ai-agents": ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами"),
@@ -340,10 +339,16 @@ def generate_service_html(data: dict) -> str:
         ]
     )
 
-    # Inline canonical stylesheet to eliminate render-blocking CSS hop (<= 300ms critical path)
-    css_text = get_inline_css()
+    # Inline critical CSS + async full styles (0 render-blocking CSS hops)
+    critical_css = get_critical_css()
+    css_hash = get_css_hash()
     js_hash = get_js_hash()
-    stylesheet_tag = f'  <style id="app-styles">{css_text}</style>'
+    service_ui_hash = get_service_ui_hash()
+    stylesheet_tag = (
+        f'  <style id="app-styles">{critical_css}</style>\n'
+        f'  <link id="app-styles-async" rel="stylesheet" href="/assets/css/below.min.css?v={css_hash}" media="print" onload="this.onload=null;var s=this;setTimeout(function(){{s.media=\'all\'}},0)" />\n'
+        f'  <noscript id="app-styles-noscript"><link rel="stylesheet" href="/assets/css/below.min.css?v={css_hash}" /></noscript>'
+    )
 
     html_out = f"""<!DOCTYPE html>
 <html lang="ru">
@@ -432,15 +437,11 @@ def generate_service_html(data: dict) -> str:
   <link rel="dns-prefetch" href="https://mc.yandex.ru" />
   <link rel="dns-prefetch" href="https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev" />
 
-  <!-- Preload Local Core Fonts -->
+  <!-- Preload Critical Inter Subsets Before Critical CSS -->
   <link rel="preload" href="/assets/fonts/Inter-400-1.woff2" as="font" type="font/woff2" crossorigin="" />
   <link rel="preload" href="/assets/fonts/Inter-400-6.woff2" as="font" type="font/woff2" crossorigin="" />
-  <link rel="preload" href="/assets/fonts/Outfit-600-14.woff2" as="font" type="font/woff2" crossorigin="" />
-  <link rel="preload" href="/assets/fonts/JetBrainsMono-400-8.woff2" as="font" type="font/woff2" crossorigin="" />
-  <link rel="preload" href="/assets/fonts/JetBrainsMono-400-12.woff2" as="font" type="font/woff2" crossorigin="" />
-  <link rel="preload" href="/assets/fonts/Inter-400-5.woff2" as="font" type="font/woff2" crossorigin="" />
 
-  <!-- Extenal Stylesheet -->
+  <!-- Critical Inline Stylesheet + Async Below-Fold CSS -->
 {stylesheet_tag}
 
   <!-- Scripts -->
@@ -537,7 +538,7 @@ def generate_service_html(data: dict) -> str:
           <span class="breadcrumbs__sep">/</span>
           <span>{h1_static.rstrip(":")}</span>
         </nav>
-        <div class="hero__badge" data-reveal="" title="{hero_badge}" style="margin-bottom:14px;">
+        <div class="hero__badge" title="{hero_badge}" style="margin-bottom:14px;">
           <span class="hero__badge-dot"></span>
           <span class="hero__badge-text">{hero_badge}</span>
         </div>
@@ -1434,381 +1435,7 @@ def generate_service_html(data: dict) -> str:
   </script>
 
   <!-- Interactive Controls: Dashboard Tabs & Horizontal Carousels -->
-  <script type="text/javascript">
-    document.addEventListener('DOMContentLoaded', function() {{
-      // 1. Dashboard Tabbed Board
-      var tabList = document.querySelector('.board-tabs');
-      if (tabList) {{
-        var tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
-        var panels = Array.from(document.querySelectorAll('.board-panel'));
-
-        function activateTab(tab, setFocus) {{
-          if (!tab) return;
-          tabs.forEach(function(t) {{
-            var isSelected = (t === tab);
-            t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-            t.setAttribute('tabindex', isSelected ? '0' : '-1');
-            t.classList.toggle('board-tab--active', isSelected);
-          }});
-          var targetId = tab.getAttribute('aria-controls');
-          panels.forEach(function(p) {{
-            var isTarget = (p.id === targetId);
-            p.hidden = !isTarget;
-            p.classList.toggle('board-panel--active', isTarget);
-          }});
-          if (setFocus) tab.focus();
-        }}
-
-        tabList.addEventListener('click', function(e) {{
-          var tab = e.target.closest('[role="tab"]');
-          if (tab) activateTab(tab, false);
-        }});
-
-        tabList.addEventListener('keydown', function(e) {{
-          var idx = tabs.indexOf(document.activeElement);
-          if (idx === -1) return;
-          if (e.key === 'ArrowRight') {{
-            e.preventDefault();
-            activateTab(tabs[(idx + 1) % tabs.length], true);
-          }} else if (e.key === 'ArrowLeft') {{
-            e.preventDefault();
-            activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], true);
-          }} else if (e.key === 'Home') {{
-            e.preventDefault();
-            activateTab(tabs[0], true);
-          }} else if (e.key === 'End') {{
-            e.preventDefault();
-            activateTab(tabs[tabs.length - 1], true);
-          }}
-        }});
-      }}
-
-      // 2. Cases Horizontal Carousel Dots
-      var casesGrid = document.querySelector('.cases__grid');
-      var dotsWrap = document.getElementById('carousel-dots');
-      if (casesGrid && dotsWrap) {{
-        var cards = Array.from(casesGrid.querySelectorAll('.case-card'));
-        if (cards.length > 0) {{
-          dotsWrap.innerHTML = '';
-          cards.forEach(function(_, i) {{
-            var dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
-            dot.setAttribute('aria-label', 'Кейс ' + (i + 1) + ' из ' + cards.length);
-            dot.addEventListener('click', function() {{
-              cards[i].scrollIntoView({{ behavior: 'smooth', inline: 'center', block: 'nearest' }});
-            }});
-            dotsWrap.appendChild(dot);
-          }});
-
-          var dots = Array.from(dotsWrap.querySelectorAll('.carousel-dot'));
-          var isTicking = false;
-
-          function updateActiveDot() {{
-            var gridRect = casesGrid.getBoundingClientRect();
-            var gridCenter = gridRect.left + gridRect.width / 2;
-            var closestIdx = 0;
-            var minDiff = Infinity;
-
-            cards.forEach(function(card, idx) {{
-              var r = card.getBoundingClientRect();
-              var cardCenter = r.left + r.width / 2;
-              var diff = Math.abs(gridCenter - cardCenter);
-              if (diff < minDiff) {{
-                minDiff = diff;
-                closestIdx = idx;
-              }}
-            }});
-
-            dots.forEach(function(d, idx) {{
-              d.classList.toggle('active', idx === closestIdx);
-            }});
-            isTicking = false;
-          }}
-
-          casesGrid.addEventListener('scroll', function() {{
-            if (!isTicking) {{
-              window.requestAnimationFrame(updateActiveDot);
-              isTicking = true;
-            }}
-          }}, {{ passive: true }});
-        }}
-      }}
-
-      // 3. Services Horizontal Carousel Dots
-      var servicesBento = document.querySelector('.services__bento');
-      var sDotsWrap = document.getElementById('services-dots');
-      if (servicesBento && sDotsWrap) {{
-        var sCards = Array.from(servicesBento.querySelectorAll('.scard'));
-        if (sCards.length > 0) {{
-          sDotsWrap.innerHTML = '';
-          sCards.forEach(function(_, i) {{
-            var dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
-            dot.setAttribute('aria-label', 'Сценарий ' + (i + 1) + ' из ' + sCards.length);
-            dot.addEventListener('click', function() {{
-              sCards[i].scrollIntoView({{ behavior: 'smooth', inline: 'center', block: 'nearest' }});
-            }});
-            sDotsWrap.appendChild(dot);
-          }});
-
-          var sDots = Array.from(sDotsWrap.querySelectorAll('.carousel-dot'));
-          var sTicking = false;
-
-          function updateServicesDot() {{
-            var gridRect = servicesBento.getBoundingClientRect();
-            var gridCenter = gridRect.left + gridRect.width / 2;
-            var closestIdx = 0;
-            var minDiff = Infinity;
-
-            sCards.forEach(function(card, idx) {{
-              var r = card.getBoundingClientRect();
-              var cardCenter = r.left + r.width / 2;
-              var diff = Math.abs(gridCenter - cardCenter);
-              if (diff < minDiff) {{
-                minDiff = diff;
-                closestIdx = idx;
-              }}
-            }});
-
-            sDots.forEach(function(d, idx) {{
-              d.classList.toggle('active', idx === closestIdx);
-            }});
-            sTicking = false;
-          }}
-
-          servicesBento.addEventListener('scroll', function() {{
-            if (!sTicking) {{
-              window.requestAnimationFrame(updateServicesDot);
-              sTicking = true;
-            }}
-          }}, {{ passive: true }});
-        }}
-      }}
-
-      // Universal Adaptive Slider Controller
-      function initAdaptiveSlider(cfg) {{
-        var container = cfg.container;
-        var dotsWrap = cfg.dotsWrap;
-        var prevBtn = cfg.prevBtn;
-        var nextBtn = cfg.nextBtn;
-        var itemSelector = cfg.itemSelector;
-        var labelPrefix = cfg.labelPrefix || 'Слайд';
-
-        if (!container || !dotsWrap) return;
-        var cards = Array.from(container.querySelectorAll(itemSelector));
-        if (cards.length === 0) return;
-
-        var isTicking = false;
-        var currentSlide = 0;
-        var totalSlides = 1;
-        var desktopMQ = window.matchMedia('(min-width: 1025px)');
-        var isDesktop = desktopMQ.matches;
-
-        function calcTotalSlides() {{
-          isDesktop = desktopMQ.matches;
-          if (isDesktop) {{
-            return Math.max(1, Math.ceil(cards.length / 8));
-          }} else {{
-            return cards.length;
-          }}
-        }}
-
-        function updateDots() {{
-          totalSlides = calcTotalSlides();
-          dotsWrap.innerHTML = '';
-
-          for (var i = 0; i < totalSlides; i++) {{
-            var dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'carousel-dot' + (i === currentSlide ? ' active' : '');
-            dot.setAttribute('aria-label', labelPrefix + ' ' + (i + 1) + ' из ' + totalSlides);
-            (function(idx) {{
-              dot.addEventListener('click', function() {{
-                goToSlide(idx);
-              }});
-            }})(i);
-            dotsWrap.appendChild(dot);
-          }}
-          updateArrows();
-        }}
-
-        function updateArrows() {{
-          if (!prevBtn || !nextBtn) return;
-          if (totalSlides <= 1) {{
-            prevBtn.setAttribute('hidden', '');
-            nextBtn.setAttribute('hidden', '');
-            prevBtn.disabled = true;
-            nextBtn.disabled = true;
-          }} else {{
-            prevBtn.removeAttribute('hidden');
-            nextBtn.removeAttribute('hidden');
-            prevBtn.disabled = (currentSlide <= 0);
-            nextBtn.disabled = (currentSlide >= totalSlides - 1);
-            prevBtn.setAttribute('aria-disabled', currentSlide <= 0 ? 'true' : 'false');
-            nextBtn.setAttribute('aria-disabled', currentSlide >= totalSlides - 1 ? 'true' : 'false');
-          }}
-        }}
-
-        function goToSlide(idx) {{
-          idx = Math.max(0, Math.min(totalSlides - 1, idx));
-          currentSlide = idx;
-          if (isDesktop) {{
-            var maxScroll = container.scrollWidth - container.clientWidth;
-            var targetScroll = totalSlides > 1 ? (idx / (totalSlides - 1)) * maxScroll : 0;
-            container.scrollTo({{ left: targetScroll, behavior: 'smooth' }});
-          }} else {{
-            if (cards[idx]) {{
-              cards[idx].scrollIntoView({{ behavior: 'smooth', inline: 'center', block: 'nearest' }});
-            }}
-          }}
-          setActiveDot(idx);
-          updateArrows();
-        }}
-
-        function setActiveDot(idx) {{
-          currentSlide = idx;
-          var dots = Array.from(dotsWrap.querySelectorAll('.carousel-dot'));
-          dots.forEach(function(d, i) {{
-            d.classList.toggle('active', i === idx);
-          }});
-        }}
-
-        function onScroll() {{
-          if (isDesktop) {{
-            var maxScroll = container.scrollWidth - container.clientWidth;
-            if (maxScroll <= 0) {{
-              setActiveDot(0);
-            }} else {{
-              var progress = container.scrollLeft / maxScroll;
-              var slideIdx = Math.round(progress * (totalSlides - 1));
-              setActiveDot(slideIdx);
-            }}
-          }} else {{
-            var gridRect = container.getBoundingClientRect();
-            var gridCenter = gridRect.left + gridRect.width / 2;
-            var closestIdx = 0;
-            var minDiff = Infinity;
-            cards.forEach(function(card, idx) {{
-              var r = card.getBoundingClientRect();
-              var cardCenter = r.left + r.width / 2;
-              var diff = Math.abs(gridCenter - cardCenter);
-              if (diff < minDiff) {{
-                minDiff = diff;
-                closestIdx = idx;
-              }}
-            }});
-            setActiveDot(closestIdx);
-          }}
-          updateArrows();
-          isTicking = false;
-        }}
-
-        container.addEventListener('scroll', function() {{
-          if (!isTicking) {{
-            window.requestAnimationFrame(onScroll);
-            isTicking = true;
-          }}
-        }}, {{ passive: true }});
-
-        if (prevBtn) {{
-          prevBtn.addEventListener('click', function() {{
-            goToSlide(currentSlide - 1);
-          }});
-        }}
-        if (nextBtn) {{
-          nextBtn.addEventListener('click', function() {{
-            goToSlide(currentSlide + 1);
-          }});
-        }}
-
-        var resizeTimer;
-        window.addEventListener('resize', function() {{
-          clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(function() {{
-            var wasDesktop = isDesktop;
-            var newIsDesktop = desktopMQ.matches;
-            if (wasDesktop !== newIsDesktop) {{
-              currentSlide = 0;
-              updateDots();
-              goToSlide(0);
-            }} else {{
-              updateDots();
-            }}
-          }}, 150);
-        }});
-
-        var isMouseDown = false;
-        var startX = 0;
-        var startScrollLeft = 0;
-        var hasDragged = false;
-        var lastWalk = 0;
-
-        container.addEventListener('dragstart', function(e) {{
-          e.preventDefault();
-        }});
-
-        container.addEventListener('mousedown', function(e) {{
-          if (!isDesktop || e.button !== 0) return;
-          isMouseDown = true;
-          hasDragged = false;
-          startX = e.pageX;
-          startScrollLeft = container.scrollLeft;
-          lastWalk = 0;
-          container.classList.add('is-dragging');
-        }});
-
-        window.addEventListener('mousemove', function(e) {{
-          if (!isMouseDown) return;
-          lastWalk = e.pageX - startX;
-          if (Math.abs(lastWalk) > 4) {{
-            hasDragged = true;
-          }}
-          container.scrollLeft = startScrollLeft - lastWalk;
-        }});
-
-        function endDrag() {{
-          if (!isMouseDown) return;
-          isMouseDown = false;
-          container.classList.remove('is-dragging');
-          if (hasDragged && isDesktop && totalSlides > 1) {{
-            if (lastWalk < -50 && currentSlide < totalSlides - 1) {{
-              goToSlide(currentSlide + 1);
-            }} else if (lastWalk > 50 && currentSlide > 0) {{
-              goToSlide(currentSlide - 1);
-            }} else {{
-              goToSlide(currentSlide);
-            }}
-          }}
-        }}
-
-        window.addEventListener('mouseup', endDrag);
-        window.addEventListener('blur', endDrag);
-
-        container.addEventListener('click', function(e) {{
-          if (hasDragged) {{
-            e.preventDefault();
-            e.stopPropagation();
-            setTimeout(function() {{ hasDragged = false; }}, 0);
-          }}
-        }}, true);
-
-        updateDots();
-      }}
-      // Initialize Pricing Horizontal Slider (1:1 Cases/Services mobile UX)
-      initAdaptiveSlider({{
-        container: document.querySelector('.pricing__grid'),
-        dotsWrap: document.getElementById('pricing-dots'),
-        prevBtn: document.getElementById('pricing-prev'),
-        nextBtn: document.getElementById('pricing-next'),
-        itemSelector: '.pricing__card',
-        labelPrefix: 'Тариф'
-      }});
-{other_services_js}
-    }});
-  </script>
-
+  <script defer src="/assets/service-ui.min.js?v={service_ui_hash}"></script>
 
   <!-- Schema.org Microdata JSON-LD -->
   <!--email_off-->
