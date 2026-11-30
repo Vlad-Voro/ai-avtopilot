@@ -354,6 +354,23 @@ def generate_sitemap():
     print(f"[Sitemap] Successfully generated {len(URL_SPEC)} entries in {SITEMAP_PATH}")
 
 
+def is_shallow_repo() -> bool:
+    try:
+        out = (
+            subprocess.check_output(
+                ["git", "rev-parse", "--is-shallow-repository"],
+                cwd=ROOT_DIR,
+                stderr=subprocess.DEVNULL,
+            )
+            .decode("utf-8", errors="ignore")
+            .strip()
+            .lower()
+        )
+        return out == "true"
+    except Exception:
+        return True
+
+
 def check_sitemap() -> int:
     if not os.path.exists(SITEMAP_PATH):
         print(f"[Sitemap:CHECK] Missing {SITEMAP_PATH}", file=sys.stderr)
@@ -371,6 +388,7 @@ def check_sitemap() -> int:
     expected_urls = [item["url"] for item in URL_SPEC]
     found_urls = []
 
+    check_history = not is_shallow_repo()
     url_to_file = {item["url"]: item["file"] for item in URL_SPEC}
     for node in urls:
         loc_el = node.find("sm:loc", ns)
@@ -383,7 +401,7 @@ def check_sitemap() -> int:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lm_val):
             print(f"[Sitemap:CHECK] Invalid <lastmod> for {loc_val}", file=sys.stderr)
             return 1
-        if loc_val in url_to_file:
+        if check_history and loc_val in url_to_file:
             expected_lm = get_file_lastmod(url_to_file[loc_val])
             if lm_val != expected_lm:
                 print(
