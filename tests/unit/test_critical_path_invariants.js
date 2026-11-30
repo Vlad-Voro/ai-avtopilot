@@ -55,9 +55,13 @@ function runCriticalPathInvariantsSuite() {
   check('Zero render-blocking external stylesheets across all HTML pages (1-hop critical path)', () => {
     const offending = [];
     for (const f of htmlFiles) {
-      const html = fs.readFileSync(f, 'utf-8');
-      if (/<link[^>]+rel=["']stylesheet["'][^>]*>/i.test(html)) {
-        offending.push(path.relative(ROOT_DIR, f));
+      const html = fs.readFileSync(f, 'utf-8').replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '');
+      const links = html.match(/<link\b[^>]+rel=["']stylesheet["'][^>]*>/gi) || [];
+      for (const tag of links) {
+        if (!(/\bmedia=["']print["']/i.test(tag) && /\bonload=/i.test(tag))) {
+          offending.push(path.relative(ROOT_DIR, f));
+          break;
+        }
       }
     }
     assert.strictEqual(offending.length, 0, `Render-blocking <link rel="stylesheet"> in: ${offending.join(', ')}`);
