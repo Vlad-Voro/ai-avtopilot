@@ -30,6 +30,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 from other_services_block import render_other_services_section, get_other_services_carousel_js
 from pricing_block import PRICE_RANGE_TEXT, get_offer_catalog_items, render_pricing_section
+from sync_pages import get_inline_css, get_js_hash
 
 
 def format_rub(val: int) -> str:
@@ -334,27 +335,15 @@ def generate_service_html(data: dict) -> str:
     # SSR Terminal lines for Hero terminal
     hero_terminal_lines = "\n".join(
         [
-            f"""            <div class="terminal__line"><span class="terminal__prompt">&gt;</span> <span style="color:var(--text-3);">[{log["time"]}]</span> <span style="color:var(--{log["color"]});font-weight:600;">[{log["tag"]}]</span> {html.escape(log["text"])}</div>"""
+            f"""            <div class="terminal__line"><span class="terminal__prompt">&gt;</span> <span style="color:var(--text-3);">[{log["time"]}]</span> <span style="color:var(--{"accent-1-light" if log["color"] == "accent-1" else log["color"]});font-weight:600;">[{log["tag"]}]</span> {html.escape(log["text"])}</div>"""
             for log in terminal_logs
         ]
     )
 
-    # External Stylesheet & JS Hashes
-    css_path = ROOT_DIR / "assets" / "css" / "styles.min.css"
-    js_path = ROOT_DIR / "assets" / "index-Bx30wa4i.js"
-    import hashlib
-
-    if css_path.exists():
-        raw_css = css_path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-        css_hash = hashlib.sha256(raw_css).hexdigest()[:8]
-    else:
-        css_hash = "61cbe4c9"
-    if js_path.exists():
-        raw_js = js_path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-        js_hash = hashlib.sha256(raw_js).hexdigest()[:8]
-    else:
-        js_hash = "154edd8c"
-    stylesheet_tag = f'  <link rel="stylesheet" href="/assets/css/styles.min.css?v={css_hash}" />'
+    # Inline canonical stylesheet to eliminate render-blocking CSS hop (<= 300ms critical path)
+    css_text = get_inline_css()
+    js_hash = get_js_hash()
+    stylesheet_tag = f'  <style id="app-styles">{css_text}</style>'
 
     html_out = f"""<!DOCTYPE html>
 <html lang="ru">
@@ -849,7 +838,7 @@ def generate_service_html(data: dict) -> str:
           <p class="form-privacy">Нажимая кнопку, вы подтверждаете согласие на обработку персональных данных в соответствии с <a href="/privacy.html" target="_blank" rel="noopener noreferrer" class="form-link">Политикой конфиденциальности</a> (152-ФЗ)</p>
           <noscript>
             <div class="noscript-lead-fallback" style="margin-top:12px;padding:10px 14px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.3);border-radius:8px;font-size:0.85rem;color:var(--text-2,#94a3b8);text-align:center;">
-              Для мгновенной связи без JavaScript напишите нам в Telegram: <a href="https://t.me/AiAvtopilotbot" target="_blank" rel="noopener" style="color:var(--accent-1,#6366f1);font-weight:600;text-decoration:underline;">@AiAvtopilotbot</a> или на <a href="mailto:contact@ai-avtopilot.ru" style="color:var(--accent-1,#6366f1);text-decoration:underline;">contact@ai-avtopilot.ru</a>
+              Для мгновенной связи без JavaScript напишите нам в Telegram: <a href="https://t.me/AiAvtopilotbot" target="_blank" rel="noopener" style="color:#818cf8;font-weight:600;text-decoration:underline;">@AiAvtopilotbot</a> или на <a href="mailto:contact@ai-avtopilot.ru" style="color:#818cf8;text-decoration:underline;">contact@ai-avtopilot.ru</a>
             </div>
           </noscript>
         </form>

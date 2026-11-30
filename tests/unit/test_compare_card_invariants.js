@@ -54,7 +54,7 @@ function runCompareCardInvariantsSuite() {
   const compareEntries = [];
   for (const f of allHtml) {
     const content = fs.readFileSync(f, 'utf-8');
-    if (content.includes('compare__grid')) {
+    if (/class=["'][^"']*\bcompare__grid\b/.test(content)) {
       compareEntries.push({
         rel: path.relative(ROOT_DIR, f),
         effectiveContent: content.includes('styles.min.css') ? `${content}\n${sharedStyles}` : content

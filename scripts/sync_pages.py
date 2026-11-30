@@ -2,7 +2,7 @@
 """
 Sync and Generate Standalone Hub Pages for ai-avtopilot.ru.
 Replaces 202 KB monolithic index.html clones with focused, lightweight hubs
-(< 45 KB HTML) linked to external versioned styles.min.css, DOM breadcrumbs,
+with inlined canonical styles.min.css, DOM breadcrumbs,
 proper robots directives, and strictly scoped Schema.org @graph entities.
 """
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sys
 from bs4 import BeautifulSoup
 
@@ -379,28 +380,55 @@ def get_js_hash() -> str:
     return hashlib.sha256(raw).hexdigest()[:8]
 
 
-def sync_head_assets(soup: BeautifulSoup, css_hash: str | None = None, js_hash: str | None = None) -> None:
-    """Normalizes single versioned stylesheet link and deferred core JS script on parsed pages."""
-    css_hash = css_hash or get_css_hash()
-    js_hash = js_hash or get_js_hash()
-    target_css = f"/assets/css/styles.min.css?v={css_hash}"
-    target_js = f"/assets/index-Bx30wa4i.js?v={js_hash}"
+def get_inline_css() -> str:
+    with open(CSS_PATH, "r", encoding="utf-8") as f:
+        return f.read().strip()
 
+
+def sync_head_assets(soup: BeautifulSoup, css_hash: str | None = None, js_hash: str | None = None) -> None:
+    """Inlines canonical styles.min.css into #app-styles (0 render-blocking CSS hops) and defers core JS."""
+    js_hash = js_hash or get_js_hash()
+    target_js = f"/assets/index-Bx30wa4i.js?v={js_hash}"
+    inline_css = get_inline_css()
+
+    first_css_link = None
     for old_link in list(soup.find_all("link", href=lambda h: isinstance(h, str) and "styles.min.css" in h)):
-        old_link.decompose()
+        if first_css_link is None:
+            first_css_link = old_link
+        else:
+            old_link.decompose()
 
     app_style = soup.find("style", attrs={"id": "app-styles"})
-    new_link = soup.new_tag("link", rel="stylesheet", href=target_css)
+    new_style = soup.new_tag("style", id="app-styles")
+    new_style.string = inline_css
     if app_style:
-        app_style.replace_with(new_link)
+        app_style.replace_with(new_style)
+        if first_css_link:
+            first_css_link.decompose()
+    elif first_css_link:
+        first_css_link.replace_with(new_style)
     elif soup.head:
-        soup.head.append(new_link)
+        soup.head.append(new_style)
 
     for script_tag in soup.find_all("script", src=lambda s: isinstance(s, str) and "index-Bx30wa4i.js" in s):
         script_tag.attrs.pop("type", None)
         script_tag.attrs.pop("crossorigin", None)
         script_tag["defer"] = ""
         script_tag["src"] = target_js
+
+
+def sync_standalone_html_assets(html_text: str, inline_css: str, js_hash: str) -> str:
+    """Syncs inline #app-styles and core JS hash in hand-maintained HTML pages without BeautifulSoup reformatting."""
+    style_tag = f'<style id="app-styles">{inline_css}</style>'
+    if re.search(r'<style\s+id="app-styles">.*?</style>', html_text, re.S):
+        html_text = re.sub(r'<style\s+id="app-styles">.*?</style>', lambda _: style_tag, html_text, count=1, flags=re.S)
+    elif re.search(r"<link[^>]+styles\.min\.css[^>]*/?>", html_text):
+        html_text = re.sub(r"<link[^>]+styles\.min\.css[^>]*/?>", lambda _: style_tag, html_text, count=1)
+
+    html_text = re.sub(
+        r"/assets/index-Bx30wa4i\.js(?:\?v=[a-f0-9]+)?", f"/assets/index-Bx30wa4i.js?v={js_hash}", html_text
+    )
+    return html_text
 
 
 SERVICES_MATRIX_HTML = """
@@ -661,7 +689,7 @@ def generate_subpage(slug: str, spec: dict, master_html: str, css_hash: str) -> 
     soup = BeautifulSoup(master_html, "html.parser")
     canonical_url = f"https://ai-avtopilot.ru/{slug}/"
 
-    # 1. Swap inline #app-styles for external cached CSS & deferred core JS
+    # 1. Inline canonical styles.min.css into #app-styles & defer core JS
     sync_head_assets(soup, css_hash=css_hash, js_hash=get_js_hash())
 
     # 2. Update Head Meta & Robots
@@ -947,11 +975,31 @@ def generate_subpage(slug: str, spec: dict, master_html: str, css_hash: str) -> 
 
 
 def main() -> None:
+    inline_css = get_inline_css()
+    css_hash = get_css_hash()
+    js_hash = get_js_hash()
+
+    standalone_rel = (
+        "index.html",
+        os.path.join("calculator", "vat-22", "index.html"),
+        os.path.join("calculator", "self-employed", "index.html"),
+        "privacy.html",
+    )
+    for rel in standalone_rel:
+        fpath = os.path.join(ROOT_DIR, rel)
+        if os.path.isfile(fpath):
+            with open(fpath, "r", encoding="utf-8") as f:
+                orig = f.read()
+            updated = sync_standalone_html_assets(orig, inline_css, js_hash)
+            if updated != orig:
+                with open(fpath, "w", encoding="utf-8") as f:
+                    f.write(updated)
+                print(f"  [OK] Synced inline CSS/JS: {rel}")
+
     with open(INDEX_PATH, "r", encoding="utf-8") as f:
         master_html = f.read()
 
-    css_hash = get_css_hash()
-    print(f"Master index.html loaded ({len(master_html)} bytes), css v={css_hash}.")
+    print(f"Master index.html loaded ({len(master_html)} bytes), css v={css_hash}, js v={js_hash}.")
 
     for slug, spec in SUBPAGES_SPEC.items():
         os.makedirs(spec["dir"], exist_ok=True)

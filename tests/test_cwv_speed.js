@@ -138,7 +138,15 @@ async function measureWebVitals(options = {}) {
       await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
 
       await mobPage.addInitScript(() => {
-        window.__mobVitals = { cls: 0, fcp: null, longTasks: [] };
+        window.__mobVitals = { cls: 0, fcp: null, longTasks: [], kpiMutations: 0 };
+        document.addEventListener('DOMContentLoaded', () => {
+          const box = document.querySelector('.hero__kpis');
+          if (box) {
+            new MutationObserver(() => {
+              window.__mobVitals.kpiMutations++;
+            }).observe(box, { characterData: true, childList: true, subtree: true });
+          }
+        });
         new PerformanceObserver((l) => {
           for (const e of l.getEntries()) if (!e.hadRecentInput) window.__mobVitals.cls += e.value;
         }).observe({ type: 'layout-shift', buffered: true });
@@ -193,6 +201,40 @@ async function measureWebVitals(options = {}) {
       check('Cookie banner hidden when aria-hidden', () => assert.strictEqual(mobRes.cookieVisibility, 'hidden', `cookie visibility=${mobRes.cookieVisibility}`));
       check('No mobile particles canvas', () => assert.strictEqual(mobRes.hasMobileCanvas, false, 'Mobile particles canvas must not be created'));
       check('Mobile Hero KPI counters observed', () => assert.strictEqual(mobRes.heroKpiObserved, true, 'Mobile Hero KPI counters must be observed and animated'));
+
+      // Verify hero KPI counter animation actually ticks in real browser & 0 render-blocking resources across key routes
+      await mobPage.waitForFunction(
+        () => window.__mobVitals && window.__mobVitals.kpiMutations > 0,
+        null,
+        { timeout: 3000 }
+      ).catch(() => {});
+      const animProbe = await mobPage.evaluate(() => {
+        const kpi = document.querySelector('.hero__kpis .kpi-card__num');
+        const orig = kpi ? kpi.getAttribute('data-orig') : null;
+        return { orig, text: kpi ? kpi.textContent.trim() : null, mutations: window.__mobVitals.kpiMutations };
+      });
+      check('Mobile Hero KPI animates (DOM mutations > 0)', () => {
+        assert.ok(animProbe.mutations > 0, `Expected hero KPI counter animation mutations > 0, got ${animProbe.mutations}`);
+      });
+
+      for (const route of ['/services/specifications-kp/', '/calculator/vat-22/', '/cases/retail-inventory-automation/']) {
+        await mobPage.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
+        const cpCheck = await mobPage.evaluate(() => {
+          const blocking = performance.getEntriesByType('resource').filter(
+            (r) => r.renderBlockingStatus === 'blocking'
+          );
+          const nav = performance.getEntriesByType('navigation')[0] || {};
+          return {
+            blockingCount: blocking.length,
+            blockingNames: blocking.map((b) => b.name),
+            htmlResponseMs: Math.round((nav.responseEnd || 0) - (nav.startTime || 0))
+          };
+        });
+        check(`Critical path 0 blocking resources on ${route}`, () => {
+          assert.strictEqual(cpCheck.blockingCount, 0, `Render-blocking resources: ${cpCheck.blockingNames.join(', ')}`);
+          assert.ok(cpCheck.htmlResponseMs <= 300, `HTML critical path ${cpCheck.htmlResponseMs}ms > 300ms on ${route}`);
+        });
+      }
     } finally {
       await mobPage.close().catch(() => {});
     }

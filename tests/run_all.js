@@ -33,6 +33,7 @@ const { runSslAuditSuite } = require('./security/test_ssl_tls_audit');
 const { runResiliencySuite } = require('./resiliency/test_resiliency_jtbd');
 const { runFaviconSuite } = require('./unit/test_favicon_invariants');
 const { runCompareCardInvariantsSuite } = require('./unit/test_compare_card_invariants');
+const { runCriticalPathInvariantsSuite } = require('./unit/test_critical_path_invariants');
 
 // ANSI Colors
 const C = {
@@ -155,6 +156,11 @@ async function main() {
     totalTests += cmpRes.total;
     totalPassing += cmpRes.passed;
     totalFailing += cmpRes.failed;
+
+    const cpRes = runCriticalPathInvariantsSuite();
+    totalTests += cpRes.total;
+    totalPassing += cpRes.passed;
+    totalFailing += cpRes.failed;
 
     const t2Duration = ((Date.now() - t2Start) / 1000).toFixed(2);
     console.log(`${C.green}✔ Tier 2 completed in ${t2Duration}s (${totalTests - (runOnlyTier2 ? 0 : 11)} checks)${C.reset}\n`);

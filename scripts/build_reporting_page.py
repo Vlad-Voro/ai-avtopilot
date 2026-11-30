@@ -651,7 +651,7 @@ if dash_sec:
             <div style="background:#08080e;border:1px solid var(--border);border-radius:var(--radius-sm);padding:22px;font-family:var(--font-mono);font-size:0.9rem;line-height:1.7;color:var(--text-1);min-height:230px;">
               <!-- Screen 1: Sales -->
               <div class="sim-screen" id="sim-sales">
-                <div style="color:var(--accent-1);font-weight:700;margin-bottom:10px;font-size:0.95rem;">📊 СВОДКА ПРОДАЖ ЗА ВЧЕРА (09:00 МСК)</div>
+                <div style="color:var(--accent-1-light,#818cf8);font-weight:700;margin-bottom:10px;font-size:0.95rem;">📊 СВОДКА ПРОДАЖ ЗА ВЧЕРА (09:00 МСК)</div>
                 <div>• <strong>Выручка:</strong> <span style="color:var(--green);font-weight:700;">1 840 000 ₽</span> <span style="color:var(--green);font-size:0.85rem;">(↑ 12% к плану)</span></div>
                 <div>• <strong>Валовая прибыль:</strong> 524 000 ₽ (Маржинальность: <strong style="color:var(--accent-2);">28.5%</strong>)</div>
                 <div>• <strong>Чеков / отгрузок:</strong> 46 (Средний чек: 40 000 ₽)</div>
@@ -666,7 +666,7 @@ if dash_sec:
                 <div style="color:var(--accent-2);font-weight:700;margin-bottom:10px;font-size:0.95rem;">📈 УПРАВЛЕНЧЕСКИЙ P&amp;L (НАКОПИТЕЛЬНО ЗА МЕСЯЦ)</div>
                 <div>• <strong>Выручка отгрузок:</strong> 42 600 000 ₽</div>
                 <div>• <strong>Себестоимость (ФИФО):</strong> 29 820 000 ₽</div>
-                <div style="color:var(--accent-1);font-weight:700;">= Валовая прибыль: 12 780 000 ₽ (30.0%)</div>
+                <div style="color:var(--accent-1-light,#818cf8);font-weight:700;">= Валовая прибыль: 12 780 000 ₽ (30.0%)</div>
                 <div>• Коммерческие расходы: 4 200 000 ₽</div>
                 <div>• Управленческий ФОТ и аренда: 3 600 000 ₽</div>
                 <div style="color:var(--green);font-weight:700;">= EBITDA: 4 980 000 ₽ (11.7%)</div>
@@ -697,7 +697,7 @@ if dash_sec:
               <div class="log" id="reporting-event-log">
                 <div class="log-item log-item--default">
                   <span class="log-item__time">08:59:57</span>
-                  <span class="log-item__text"><strong style="color:var(--accent-1);">[1C:ERP]</strong> OData опрос регистров выручки и партий (200 OK)</span>
+                  <span class="log-item__text"><strong style="color:var(--accent-1-light,#818cf8);">[1C:ERP]</strong> OData опрос регистров выручки и партий (200 OK)</span>
                 </div>
                 <div class="log-item log-item--default">
                   <span class="log-item__time">08:59:58</span>

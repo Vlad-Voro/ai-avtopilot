@@ -750,7 +750,7 @@ if dash_sec:
             <div style="background:#08080e;border:1px solid var(--border);border-radius:var(--radius-sm);padding:22px;font-family:var(--font-mono);font-size:0.9rem;line-height:1.7;color:var(--text-1);min-height:230px;">
               <!-- Screen 1: Cash Flow -->
               <div class="sim-screen" id="sim-cashflow">
-                <div style="color:var(--accent-1);font-weight:700;margin-bottom:10px;font-size:0.95rem;">⚠️ АЛЕРТ: РИСК КАССОВОГО РАЗРЫВА ЧЕРЕЗ 11 ДНЕЙ</div>
+                <div style="color:var(--accent-1-light,#818cf8);font-weight:700;margin-bottom:10px;font-size:0.95rem;">⚠️ АЛЕРТ: РИСК КАССОВОГО РАЗРЫВА ЧЕРЕЗ 11 ДНЕЙ</div>
                 <div>• <strong>Дата прогнозируемого дефицита:</strong> 18 октября</div>
                 <div>• <strong>Расчетный кассовый разрыв:</strong> <span style="color:#ef4444;font-weight:700;">-2 450 000 ₽</span></div>
                 <div>• <strong>Причина:</strong> плановый платеж по лизингу + задержка оплаты от ООО «СнабСервис» (скоринг оплаты 42%)</div>
@@ -780,7 +780,7 @@ if dash_sec:
                 <div>• <strong>Цена по спецификации:</strong> <span style="color:var(--green);font-weight:700;">53 200 ₽/т</span> (+9.4% переплата)</div>
                 <div>• <strong>Сумма переплаты по строке:</strong> <span style="color:#ef4444;font-weight:700;">100 000 ₽</span></div>
                 <div style="margin:10px 0;border-top:1px dashed rgba(255,255,255,0.12);"></div>
-                <div style="color:var(--accent-1);font-weight:700;">🛑 ДЕЙСТВИЕ: Проведение УПД в 1С приостановлено, алерт отправлен в Telegram закупщику.</div>
+                <div style="color:var(--accent-1-light,#818cf8);font-weight:700;">🛑 ДЕЙСТВИЕ: Проведение УПД в 1С приостановлено, алерт отправлен в Telegram закупщику.</div>
               </div>
             </div>
           </div>
@@ -796,7 +796,7 @@ if dash_sec:
               <div class="log" id="analytics-event-log">
                 <div class="log-item log-item--default">
                   <span class="log-item__time">10:42:01</span>
-                  <span class="log-item__text"><strong style="color:var(--accent-1);">[OData]</strong> Опрос регистра «Заявки на расход ДС»</span>
+                  <span class="log-item__text"><strong style="color:var(--accent-1-light,#818cf8);">[OData]</strong> Опрос регистра «Заявки на расход ДС»</span>
                 </div>
                 <div class="log-item log-item--warn">
                   <span class="log-item__time">10:42:02</span>

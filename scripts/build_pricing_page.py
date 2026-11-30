@@ -233,7 +233,7 @@ def build_pricing_page() -> Path:
     js_hash = get_js_hash()
     soup = BeautifulSoup(index_path.read_text(encoding="utf-8"), "html.parser")
 
-    # 1. Swap inline #app-styles for cached external styles.min.css & deferred core JS
+    # 1. Inline canonical styles.min.css into #app-styles & defer core JS
     sync_head_assets(soup, css_hash=css_hash, js_hash=js_hash)
 
     # 2. Update title, canonical, meta description, OG & Twitter
