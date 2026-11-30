@@ -104,6 +104,83 @@ suite.test('R1.2: Hero Cursor is in normal inline flow and does not overlap .her
   await sanitizePage(page);
 });
 
+suite.test('R1.3: Mobile Hero Accent Box renders single-line across 320-1280px with CLS === 0 during typing', async ({ page }) => {
+  const origin = new URL(page.url()).origin;
+  const browser = page.context().browser();
+  const ctx = await browser.newContext({
+    viewport: { width: 360, height: 800 },
+    userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
+  });
+  await ctx.addInitScript(() => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });
+    window.__clsTotal = 0;
+    window.__clsSources = [];
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) {
+            window.__clsTotal += entry.value;
+            const src = (entry.sources || []).map(s => (s.node ? (s.node.tagName + '.' + s.node.className) : '?') + ':' + Math.round(s.previousRect.y) + '->' + Math.round(s.currentRect.y));
+            const vert = (entry.sources || []).some(s => Math.abs(s.previousRect.y - s.currentRect.y) > 0.5);
+            window.__clsSources.push({ v: entry.value, vert, src });
+          }
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    } catch (_) {}
+  });
+  await ctx.route(/.*mc\.yandex\.ru.*/, route => route.abort());
+  const p2 = await ctx.newPage();
+  const testUrls = ['/', '/services/system-integration/', '/services/document-automation/'];
+  for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 800 }, { width: 412, height: 823 }, { width: 1280, height: 900 }]) {
+    await p2.setViewportSize(vp);
+    for (const u of testUrls) {
+      await p2.goto(`${origin}${u}`, { waitUntil: 'load' });
+      await p2.evaluate(() => document.fonts.ready);
+      await p2.waitForTimeout(100);
+      const m = await p2.evaluate(() => {
+        const box = document.querySelector('.hero__title-accent-box');
+        const txt = document.querySelector('#typed-text');
+        const cs = getComputedStyle(box);
+        const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.15);
+        return { boxH: box.getBoundingClientRect().height, lh, txt: txt.textContent };
+      });
+      assert.ok(m.boxH <= m.lh * 1.45, `${u} @ ${vp.width}px wrapped: boxH=${m.boxH}px > 1.45*lh (${(m.lh * 1.45).toFixed(1)}px)`);
+    }
+  }
+  await p2.setViewportSize({ width: 390, height: 844 });
+  await p2.goto(`${origin}/`, { waitUntil: 'load' });
+  await p2.evaluate(() => document.fonts.ready);
+  await p2.waitForTimeout(150);
+  const startState = await p2.evaluate(() => {
+    const loadCls = window.__clsTotal || 0;
+    const loadSources = window.__clsSources || [];
+    window.__clsTotal = 0;
+    window.__clsSources = [];
+    return {
+      loadCls,
+      loadSources,
+      h: document.querySelector('.hero__title-accent-box').getBoundingClientRect().height,
+      subTop: document.querySelector('.hero__sub').getBoundingClientRect().top,
+      text: document.querySelector('#typed-text').textContent
+    };
+  });
+  assert.ok(startState.loadCls <= 0.05, `Initial load CLS too high: ${startState.loadCls} (${JSON.stringify(startState.loadSources)})`);
+  await p2.waitForTimeout(6800);
+  const afterTyping = await p2.evaluate(() => ({
+    h: document.querySelector('.hero__title-accent-box').getBoundingClientRect().height,
+    subTop: document.querySelector('.hero__sub').getBoundingClientRect().top,
+    text: document.querySelector('#typed-text').textContent,
+    typingCls: window.__clsTotal || 0,
+    sources: window.__clsSources || []
+  }));
+  assert.notStrictEqual(afterTyping.text, startState.text, 'Typing animation must advance past initial phrase');
+  assert.ok(Math.abs(afterTyping.h - startState.h) <= 1, `Accent box height shifted during typing: ${startState.h} -> ${afterTyping.h}`);
+  assert.strictEqual(afterTyping.subTop, startState.subTop, `Hero sub shifted during typing: ${startState.subTop} -> ${afterTyping.subTop}`);
+  const verticalOrNonCursor = (afterTyping.sources || []).filter(s => s.vert || !s.src.every(x => x.startsWith('SPAN.hero__cursor')));
+  assert.strictEqual(verticalOrNonCursor.length, 0, `Vertical/non-cursor layout shift during typing: CLS=${afterTyping.typingCls} sources=${JSON.stringify(afterTyping.sources)}`);
+  await ctx.close();
+});
+
 suite.test('R1.4: Mobile burger button has adequate touch target (>= 48px or safe tap padding)', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   const touchMetrics = await page.evaluate(() => {

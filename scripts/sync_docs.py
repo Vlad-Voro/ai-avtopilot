@@ -232,10 +232,10 @@ def sync_content_strategy_doc(inventory: dict, today_str: str) -> bool:
         count=1,
     )
 
-    # 7. Typewriter phrase budget in section 2.3
+    # 7. Typewriter phrase budget in section 2.2/2.3
     content = re.sub(
-        r"(Typewriter phrase length constrained to\s*\\le\s*)\d+(\s*characters)",
-        r"\g<1>19\g<2>",
+        r"(?:Typewriter\s+)?[Pp]hrase length constrained to\s*\$?\\le\s*\d+\$?(\s*characters)",
+        lambda m: m.group(0).replace(re.search(r"\\le\s*\d+", m.group(0)).group(0), r"\le 19"),
         content,
         count=1,
     )

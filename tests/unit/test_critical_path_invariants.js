@@ -158,6 +158,25 @@ function runCriticalPathInvariantsSuite() {
     assert.strictEqual(offendingHtml.length, 0, `Non-critical font found in HTML: ${offendingHtml.join(', ')}`);
   });
 
+  check('All typewriter data-phrases <= 19 chars and 320px responsive hero rule present', () => {
+    for (const rel of ['critical.min.css', 'styles.min.css']) {
+      const css = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'css', rel), 'utf-8');
+      assert.ok(css.includes('@media(max-width:380px){.hero__title{font-size:clamp(1.45rem,6.8vw,1.65rem) !important;}}'), `${rel} missing @media(max-width:380px) hero rule`);
+    }
+    const offenders = [];
+    for (const f of htmlFiles) {
+      const html = fs.readFileSync(f, 'utf-8');
+      const m = html.match(/class="hero__title-accent"[^>]*data-phrases=(?:'([^']+)'|"([^"]+)")/);
+      if (!m) continue;
+      const raw = (m[1] || m[2]).replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+      const phrases = JSON.parse(raw);
+      for (const ph of phrases) {
+        if (ph.length > 19) offenders.push(`${path.relative(ROOT_DIR, f)}: "${ph}" (${ph.length}c)`);
+      }
+    }
+    assert.strictEqual(offenders.length, 0, `Typewriter phrases > 19c found:\n${offenders.join('\n')}`);
+  });
+
   return { total, passed, failed };
 }
 

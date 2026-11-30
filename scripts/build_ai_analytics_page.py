@@ -198,13 +198,13 @@ if hero_sec:
         h1 = hero_inner.find("h1")
         if h1:
             h1.clear()
-            # Balanced short phrases (max 24 chars) to eliminate line wrapping jitter
-            phrases_json = '["без кассовых разрывов", "с расчетом остатков и ROP", "с автоконтролем цен УПД", "в On-Premise контуре"]'
+            # Balanced short phrases (<= 19 chars) to eliminate mobile line wrapping and CLS
+            phrases_json = '["прогноз ДДС 24/7", "расчет остатков ROP", "контроль цен в УПД", "контур On-Premise"]'
             h1.append(
                 BeautifulSoup(
                     f'<span class="hero__title-static">Платежный календарь 1С и аналитика </span>'
                     f'<span class="hero__title-accent-box">'
-                    f'<span class="hero__title-accent" id="typed-text" data-phrases=\'{phrases_json}\'>без кассовых разрывов</span>'
+                    f'<span class="hero__title-accent" id="typed-text" data-phrases=\'{phrases_json}\'>прогноз ДДС 24/7</span>'
                     f'<span aria-hidden="true" class="hero__cursor"></span></span>',
                     "html.parser",
                 )

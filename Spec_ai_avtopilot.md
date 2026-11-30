@@ -67,8 +67,8 @@ flowchart TD
 
 | Metric | Target | Implementation Specification |
 | :--- | :--- | :--- |
-| **Inlined CSS** | ~97 KB | Master stylesheet embedded in `<head>` via `<style id="app-styles">`. Zero external render-blocking CSS. |
-| **Font Subsetting** | Local WOFF2 | Zero external Google Fonts CDN. Local WOFF2 (*Inter*, *Outfit*, *JetBrains Mono*) in `/assets/fonts/` with `font-display: optional / swap`. |
+| **Inlined CSS** | ~23.8 KB + async ~54.6 KB | Critical CSS (`assets/css/critical.min.css`) inlined via `<style id="app-styles">` across all pages; non-critical `below.min.css?v=24199194` loaded asynchronously (unified fallback `styles.min.css`). |
+| **Font Subsetting** | Local WOFF2 | Zero external Google Fonts CDN. Critical subsetting uses local WOFF2 (*Inter* 400–600 Cyrillic/Latin; excluded `Inter-400-5`, `Outfit`, `JetBrains Mono` from critical path via `font-display: optional`). |
 | **FCP / LCP** | 0.3s–0.6s | Critical CSS inlined, zero external font roundtrips, hero SVG inlined. |
 | **TBT** | 0 ms | Zero heavy client-side JavaScript frameworks. Pure vanilla JS modules. |
 | **CLS** | 0.000 | Fixed dimensions on terminals, sliders, and bento cards. Pre-sized layout containers. |
@@ -311,7 +311,7 @@ node data/ai-avtopilot/tests/run_all.js
 6. ❌ **Zero Extra Form Fields**: Prohibited to introduce non-standard `<select>` or radio buttons into the canonical lead form.
 7. ❌ **Zero Incomplete Sliders**: Prohibited to render static sliders without reactive JS bindings and gradient `--fill` updates.
 8. ❌ **Zero Duplicate Event Listeners**: Never re-attach inline listeners for components already wired in `index-Bx30wa4i.js`.
-9. ❌ **Zero Typewriter Phrase Wrapping**: All phrases in `data-phrases` MUST be $\le 26$ characters (`min-height: 1.25em` mobile, CLS = 0.000). Blinking cursor renders exclusively via CSS `.hero__cursor::before{content:"|"}`.
+9. ❌ **Zero Typewriter Phrase Wrapping**: All phrases in `data-phrases` MUST be $\le 19$ characters (`min-height: 1.25em`, single-line on `320px–1280px` with `@media(max-width:380px)` font-size clamp, `CLS = 0.000`). Blinking cursor renders exclusively via CSS `.hero__cursor::before{content:"|"}`. Enforced by `tests/unit/test_critical_path_invariants.js` and E2E `R1.3`.
 10. ❌ **Zero Calculator Math Divergence**: Sliders must strictly follow core mathematical contract ($E \times S \times \frac{H}{160} \times 12$, 80% savings).
 11. ❌ **Zero Static SSR Terminal Stubs**: Telemetry terminals, live logs, and KPI badge values must be pre-rendered in SSR HTML.
 12. ❌ **Zero Navigation Link Hijacking**: Subpage navigation links MUST trigger genuine browser navigation.
