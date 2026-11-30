@@ -146,6 +146,18 @@ function runCriticalPathInvariantsSuite() {
     assert.ok(!js.includes('!parsed||target.closest(".hero")'), 'Hero KPI counter animation must not be disabled via target.closest(".hero")');
   });
 
+  check('Critical path excludes Outfit and JetBrains Mono across CSS and HTML', () => {
+    const badFontPattern = /\b(Outfit|JetBrains\s*Mono|JetBrainsMono)\b/i;
+    for (const rel of ['critical.min.css', 'below.min.css', 'styles.min.css']) {
+      const css = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'css', rel), 'utf-8');
+      assert.ok(!badFontPattern.test(css), `Non-critical font found in assets/css/${rel}`);
+    }
+    const offendingHtml = htmlFiles
+      .filter((f) => badFontPattern.test(fs.readFileSync(f, 'utf-8')))
+      .map((f) => path.relative(ROOT_DIR, f));
+    assert.strictEqual(offendingHtml.length, 0, `Outfit/JetBrains font found in HTML: ${offendingHtml.join(', ')}`);
+  });
+
   return { total, passed, failed };
 }
 
