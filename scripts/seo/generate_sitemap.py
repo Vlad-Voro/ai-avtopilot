@@ -301,11 +301,22 @@ def get_file_lastmod(file_rel: str) -> str:
         return datetime.date.today().isoformat()
 
     try:
-        cmd = ["git", "log", "-1", "--format=%cI", "--", file_rel]
-        out = subprocess.check_output(cmd, cwd=ROOT_DIR, stderr=subprocess.DEVNULL).decode().strip()
+        cmd = ["git", "log", "-n", "15", "--format=%cI|%s", "--", file_rel]
+        out = (
+            subprocess.check_output(cmd, cwd=ROOT_DIR, stderr=subprocess.DEVNULL)
+            .decode("utf-8", errors="ignore")
+            .strip()
+        )
+        for line in out.splitlines():
+            if "|" not in line:
+                continue
+            date_iso, subject = line.split("|", 1)
+            subj_l = subject.strip().lower()
+            if subj_l.startswith(("test", "ci", "docs", "chore(docs)", "revert")):
+                continue
+            return date_iso.split("T")[0]
         if out:
-            # W3C ISO 8601 date: YYYY-MM-DD
-            return out.split("T")[0]
+            return out.splitlines()[0].split("|", 1)[0].split("T")[0]
     except Exception:
         pass
 
@@ -360,16 +371,27 @@ def check_sitemap() -> int:
     expected_urls = [item["url"] for item in URL_SPEC]
     found_urls = []
 
+    url_to_file = {item["url"]: item["file"] for item in URL_SPEC}
     for node in urls:
         loc_el = node.find("sm:loc", ns)
         lm_el = node.find("sm:lastmod", ns)
         if loc_el is None or not (loc_el.text or "").strip():
             print("[Sitemap:CHECK] Empty <loc> element", file=sys.stderr)
             return 1
-        if lm_el is None or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", (lm_el.text or "").strip()):
-            print(f"[Sitemap:CHECK] Invalid <lastmod> for {loc_el.text}", file=sys.stderr)
+        loc_val = loc_el.text.strip()
+        lm_val = (lm_el.text or "").strip() if lm_el is not None else ""
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lm_val):
+            print(f"[Sitemap:CHECK] Invalid <lastmod> for {loc_val}", file=sys.stderr)
             return 1
-        found_urls.append(loc_el.text.strip())
+        if loc_val in url_to_file:
+            expected_lm = get_file_lastmod(url_to_file[loc_val])
+            if lm_val != expected_lm:
+                print(
+                    f"[Sitemap:CHECK] Stale <lastmod> for {loc_val}: got {lm_val}, expected {expected_lm}",
+                    file=sys.stderr,
+                )
+                return 1
+        found_urls.append(loc_val)
 
     if found_urls != expected_urls:
         missing = sorted(set(expected_urls) - set(found_urls))

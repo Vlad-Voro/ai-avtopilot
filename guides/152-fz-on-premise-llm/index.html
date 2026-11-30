@@ -4,9 +4,9 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
-<title>On-Premise LLM и 152-ФЗ для бизнеса | АвтоПилот</title>
-<meta content="Как развернуть локальные языковые модели (On-Premise) внутри закрытого контура компании в РФ без трансграничной передачи ПДн и рисков по 152-ФЗ." name="description"/>
-<meta content="152 фз нейросети, локальные llm on-premise, закрытый контур ии, персональные данные ии, rag безопасность" name="keywords"/>
+<title>Локальные нейросети и 152-ФЗ (On-Premise) | АвтоПилот</title>
+<meta content="Как развернуть локальные нейросети (On-Premise LLM) в закрытом контуре РФ по 152-ФЗ (ст. 12 и 18) без трансграничной передачи ПДн и штрафов 13.11 КоАП." name="description"/>
+<meta content="локальные нейросети, 152 фз нейросети, локальные llm on-premise, ст 12 152-фз трансграничная передача, 13.11 коап рф, закрытый контур ии" name="keywords"/>
 <meta content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" name="robots"/>
 <link href="https://ai-avtopilot.ru/guides/152-fz-on-premise-llm/" rel="canonical"/>
 <meta content="#08080c" name="theme-color"/>
@@ -17,8 +17,8 @@
 <meta content="website" property="og:type"/>
 <meta content="https://ai-avtopilot.ru/guides/152-fz-on-premise-llm/" property="og:url"/>
 <meta content="АвтоПилот" property="og:site_name"/>
-<meta content="On-Premise LLM и 152-ФЗ для бизнеса | АвтоПилот" property="og:title"/>
-<meta content="Как развернуть локальные языковые модели (On-Premise) внутри закрытого контура компании в РФ без трансграничной передачи ПДн и рисков по 152-ФЗ." property="og:description"/>
+<meta content="Локальные нейросети и 152-ФЗ (On-Premise) | АвтоПилот" property="og:title"/>
+<meta content="Как развернуть локальные нейросети (On-Premise LLM) в закрытом контуре РФ по 152-ФЗ (ст. 12 и 18) без трансграничной передачи ПДн и штрафов 13.11 КоАП." property="og:description"/>
 <meta content="https://ai-avtopilot.ru/og-image.png" property="og:image"/>
 <meta content="https://ai-avtopilot.ru/og-image.png" property="og:image:secure_url"/>
 <meta content="1200" property="og:image:width"/>
@@ -26,8 +26,8 @@
 <meta content="АвтоПилот — ИИ-автоматизация бизнес-процессов" property="og:image:alt"/>
 <!-- Twitter Cards -->
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="On-Premise LLM и 152-ФЗ для бизнеса | АвтоПилот" name="twitter:title"/>
-<meta content="Как развернуть локальные языковые модели (On-Premise) внутри закрытого контура компании в РФ без трансграничной передачи ПДн и рисков по 152-ФЗ." name="twitter:description"/>
+<meta content="Локальные нейросети и 152-ФЗ (On-Premise) | АвтоПилот" name="twitter:title"/>
+<meta content="Как развернуть локальные нейросети (On-Premise LLM) в закрытом контуре РФ по 152-ФЗ (ст. 12 и 18) без трансграничной передачи ПДн и штрафов 13.11 КоАП." name="twitter:description"/>
 <meta content="https://ai-avtopilot.ru/og-image.png" name="twitter:image"/>
 <!-- Favicon & Icons -->
 <link href="/favicon.ico" rel="icon" type="image/x-icon"/>
@@ -79,9 +79,13 @@
 <!-- Preload Local Core Fonts (High-Impact Above-The-Fold) -->
 <link as="font" crossorigin="" href="/assets/fonts/Inter-400-1.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/assets/fonts/Inter-400-6.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="/assets/fonts/Outfit-600-14.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="/assets/fonts/JetBrainsMono-400-8.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="/assets/fonts/JetBrainsMono-400-12.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="/assets/fonts/Inter-400-5.woff2" rel="preload" type="font/woff2"/>
 <!-- Inlined Styles (Eliminates Render-Blocking CSS & Critical Request Chains) -->
-<link href="/assets/css/styles.min.css?v=12b60cb8" rel="stylesheet"/>
-<link href="/assets/css/styles.min.css?v=36204ed1" rel="stylesheet"/>
+<link href="/assets/css/styles.min.css?v=61cbe4c9" rel="stylesheet"/>
+<script defer="" src="/assets/index-Bx30wa4i.js?v=154edd8c"></script>
 <!-- Yandex.Metrika counter (Optimized Non-blocking) -->
 <script type="text/javascript">
     (function() {
@@ -159,14 +163,14 @@
 <div class="container hero__inner">
 <div class="hero__content" style="max-width:860px">
 <nav aria-label="Хлебные крошки" class="breadcrumbs">
-<a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/guides/">Гайды</a><span class="breadcrumbs__sep">/</span><span>On-Premise LLM и 152-ФЗ</span>
+<a href="/">Главная</a><span class="breadcrumbs__sep">/</span><a href="/guides/">Гайды</a><span class="breadcrumbs__sep">/</span><span>Локальные нейросети и 152-ФЗ</span>
 </nav>
 <div class="hero__badge">
 <span class="hero__badge-dot"></span>
-<span class="hero__badge-text">Безопасность 152-ФЗ · 7 мин чтения</span>
+<span class="hero__badge-text">Безопасность 152-ФЗ · 8 мин чтения</span>
 </div>
-<h1 class="hero__title">Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ: архитектура контура</h1>
-<p class="hero__sub">Финансовые, медицинские и производственные компании в РФ не могут отправлять базы 1С, сканы паспортов или коммерческие сметы в публичные зарубежные API. Разбираем юридически чистую архитектуру On-Premise от АвтоПилот (ai-avtopilot.ru).</p>
+<h1 class="hero__title">Локальные нейросети (On-Premise LLM) и 152-ФЗ: архитектура контура</h1>
+<p class="hero__sub">Финансовые, медицинские и производственные компании в РФ не могут отправлять базы 1С, сканы паспортов или сметы в публичные зарубежные API. Разбираем юридически чистую архитектуру на базе локальных нейросетей (On-Premise) от АвтоПилот (ai-avtopilot.ru).</p>
 <div class="hero__actions">
 <a class="btn btn--primary" href="#guide-body" id="cta-main">Читать руководство</a>
 <a class="btn btn--ghost" href="#contact">Заказать аудит →</a>
@@ -181,14 +185,24 @@
           <footer>Источник: <a href="https://www.consultant.ru/document/cons_doc_LAW_61801/f2b67c5646f4e45d155249cb21226a92761d7229/" rel="noopener noreferrer" target="_blank">КонсультантПлюс — Федеральный закон № 152-ФЗ «О персональных данных», ст. 18</a></footer>
 </blockquote>
 <section>
-<h2>Когда обязателен изолированный On-Premise контур</h2>
-<p>Если в процессе участвуют ФИО, телефоны из amoCRM или Битрикс24, анкеты из 1С:ЗУП, банковские выписки или документы под NDA, зарубежные облака использовать нельзя — это нарушает требования 152-ФЗ.</p>
-<p>Для таких задач АвтоПилот ставит открытые модели (Qwen, Llama, Mistral) на базе vLLM и локальный поиск по документам (RAG) прямо на ваши серверы в РФ — без выхода в интернет.</p>
+<h2>Требования ст. 12 и ст. 18 152-ФЗ, риски ст. 13.11 КоАП РФ</h2>
+<p>Если в процессе участвуют ФИО, телефоны из amoCRM или Битрикс24, анкеты из 1С:ЗУП, банковские выписки или документы под NDA, отправка в зарубежные облачные API подпадает под регулирование трансграничной передачи (ст. 12 ФЗ № 152-ФЗ) с обязательным уведомлением Роскомнадзора и требованием локализации баз в РФ (ч. 5 ст. 18).</p>
+<p>Нарушение правил локализации и обработки ПДн влечет ответственность по ст. 13.11 КоАП РФ — включая крупные оборотные и административные штрафы для юрлиц. Автономные локальные нейросети (Qwen, Llama, Mistral на движке vLLM) и локальный RAG решают задачу внутри серверов заказчика в РФ без выхода во внешний интернет.</p>
 <ul>
-<li>Нулевой внешний трафик: модели, OCR и векторный поиск работают в закрытой подсети VLAN.</li>
-<li>Деперсонализация (PII Masking): дополнительный фильтр скрывает ИНН, телефоны и номера счетов даже при гибридной схеме.</li>
-<li>Аудит и журналирование: фиксация каждого обращения к базе знаний и 1С по ролевой модели доступа (RBAC).</li>
+<li>Нулевой внешний трафик: локальные нейросети, OCR и векторный поиск работают в закрытой подсети VLAN без трансграничной передачи (ст. 12 152-ФЗ).</li>
+<li>Деперсонализация (PII Masking): дополнительный фильтр скрывает ИНН, телефоны и номера счетов даже при гибридной схеме в РФ-облаках.</li>
+<li>Аудит и журналирование: фиксация каждого обращения к базе знаний и 1С по ролевой модели доступа (RBAC) для проверок ИБ.</li>
 </ul>
+<div style="overflow-x:auto;margin:16px 0;border:1px solid rgba(255,255,255,.08);border-radius:10px;">
+<table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+<thead><tr style="background:rgba(99,102,241,.12);text-align:left;"><th style="padding:10px 12px;">Схема развертывания</th><th style="padding:10px 12px;">Контур хранения данных</th><th style="padding:10px 12px;">Соответствие ст. 12 и 18 152-ФЗ</th></tr></thead>
+<tbody>
+<tr><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Зарубежное облачное API</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Серверы за пределами РФ</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Требует уведомления по ст. 12 и согласий</td></tr>
+<tr><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Гибрид РФ-облако + PII Masking</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">ЦОД РФ с маскированием ПДн</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Подходит при исключении ПДн до промпта</td></tr>
+<tr><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">On-Premise (локальные нейросети)</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Серверы компании / ЦОД РФ без интернета</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Полное соответствие, 0 рисков 13.11 КоАП</td></tr>
+</tbody>
+</table>
+</div>
 </section>
 <section>
 <h2>Аппаратные требования и экономика внедрения</h2>
@@ -215,7 +229,7 @@
 <div class="container">
 <div class="section-header" data-reveal="">
 <span class="section-tag">Ответы на вопросы</span>
-<h2 class="section-title">Вопросы по теме «On-Premise LLM и 152-ФЗ»</h2>
+<h2 class="section-title">Вопросы по теме «Локальные нейросети и 152-ФЗ»</h2>
 <p class="section-desc" style="color:var(--text-2);margin-top:12px;">Всё, что важно знать о безопасности, сроках внедрения и интеграции ИИ-агентов</p>
 </div>
 <div class="faq__grid" data-reveal=""> <div class="faq-item">
@@ -374,6 +388,7 @@
 <a href="/pricing/">Цены</a>
 <a href="/calculator/">Калькулятор</a>
 <a href="/calculator/self-employed/">Калькулятор самозанятых</a>
+<a href="/calculator/vat-22/">Калькулятор НДС 22%</a>
 <a href="/faq/">FAQ</a>
 <a href="/#contact">Контакты</a>
 </div>
@@ -1319,7 +1334,7 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "On-Premise LLM и 152-ФЗ",
+          "name": "Локальные нейросети и 152-ФЗ",
           "item": "https://ai-avtopilot.ru/guides/152-fz-on-premise-llm/"
         }
       ]
@@ -1327,11 +1342,11 @@
     {
       "@type": "TechArticle",
       "@id": "https://ai-avtopilot.ru/guides/152-fz-on-premise-llm/#article",
-      "headline": "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ: архитектура контура",
-      "description": "Как развернуть локальные языковые модели (On-Premise) внутри закрытого контура компании в РФ без трансграничной передачи ПДн и рисков по 152-ФЗ.",
+      "headline": "Локальные нейросети (On-Premise LLM) и 152-ФЗ: архитектура контура",
+      "description": "Как развернуть локальные нейросети (On-Premise LLM) в закрытом контуре РФ по 152-ФЗ (ст. 12 и 18) без трансграничной передачи ПДн и штрафов 13.11 КоАП.",
       "image": "https://ai-avtopilot.ru/og-image.png",
       "datePublished": "2026-09-28T10:00:00+03:00",
-      "dateModified": "2026-11-18T12:00:00+03:00",
+      "dateModified": "2026-11-30T12:00:00+03:00",
       "inLanguage": "ru-RU",
       "author": {
         "@id": "https://ai-avtopilot.ru/#organization"
@@ -1374,7 +1389,5 @@
 }
 </script>
 <!--/email_off-->
-<!-- Deferred Scripts (Eliminates Critical Request Chains) -->
-<script crossorigin="" src="/assets/index-Bx30wa4i.js?v=2.6.9" type="module"></script>
 </body>
 </html>

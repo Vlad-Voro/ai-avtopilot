@@ -79,9 +79,13 @@
 <!-- Preload Local Core Fonts (High-Impact Above-The-Fold) -->
 <link as="font" crossorigin="" href="/assets/fonts/Inter-400-1.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="/assets/fonts/Inter-400-6.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="/assets/fonts/Outfit-600-14.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="/assets/fonts/JetBrainsMono-400-8.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="/assets/fonts/JetBrainsMono-400-12.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="/assets/fonts/Inter-400-5.woff2" rel="preload" type="font/woff2"/>
 <!-- Inlined Styles (Eliminates Render-Blocking CSS & Critical Request Chains) -->
-<link href="/assets/css/styles.min.css?v=12b60cb8" rel="stylesheet"/>
-<link href="/assets/css/styles.min.css?v=36204ed1" rel="stylesheet"/>
+<link href="/assets/css/styles.min.css?v=61cbe4c9" rel="stylesheet"/>
+<script defer="" src="/assets/index-Bx30wa4i.js?v=154edd8c"></script>
 <!-- Yandex.Metrika counter (Optimized Non-blocking) -->
 <script type="text/javascript">
     (function() {
@@ -183,16 +187,26 @@
 <section>
 <h2>Почему XML в ЭДО не избавляет от ручного труда в 1С</h2>
 <p>Даже если УПД приходит по Диадок или СБИС в формате ФНС, названия и артикулы поставщика редко совпадают с базой в 1С:ERP или 1С:Бухгалтерии. К тому же до 35% актов ТОРГ-2, спецификаций и ТТН по-прежнему приходят в PDF и сканах.</p>
-<p>Конвейер АвтоПилот читает сканы через Vision OCR и подбирает нужные позиции из справочника 1С. Алгоритм сразу проверяет ставку НДС (включая 22% по ОСНО с 2026 года и 5%/7% на УСН) и сверяет цены со спецификацией договора.</p>
+<p>Конвейер АвтоПилот читает сканы через Vision OCR и подбирает нужные позиции из справочника 1С. Алгоритм сразу проверяет ставку НДС (включая 22% по ОСНО с 2026 года и 5%/7% на УСН — проверить расчёт можно через <a href="/calculator/vat-22/">калькулятор НДС 22% (формула 22/122)</a>) и сверяет цены со спецификацией договора.</p>
 <ul>
 <li>Автоматический приём пакетов из Диадок SDK, СБИС API и почты за 4 секунды.</li>
-<li>Контроль цен УПД (Price Shield): блокировка проведения при расхождении цены со спецификацией.</li>
+<li>Контроль цен и НДС в УПД (Price Shield): блокировка проведения при расхождении ставки 22%/10%/5%/7% или цены со спецификацией.</li>
 <li>Снижение бумажного документооборота и ручного ввода до 90% с закрытием периода за минуты.</li>
 </ul>
+<div style="overflow-x:auto;margin:16px 0;border:1px solid rgba(255,255,255,.08);border-radius:10px;">
+<table style="width:100%;border-collapse:collapse;font-size:.9rem;">
+<thead><tr style="background:rgba(99,102,241,.12);text-align:left;"><th style="padding:10px 12px;">Этап конвейера</th><th style="padding:10px 12px;">Что проверяет ИИ-агент</th><th style="padding:10px 12px;">Действие в 1С</th></tr></thead>
+<tbody>
+<tr><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Приём из Диадок / СБИС / PDF</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Формат УПД 5.03, ТОРГ-2, счет-фактура</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Парсинг XML или Vision OCR скана за 4 с</td></tr>
+<tr><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Контроль НДС (425-ФЗ)</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Ставка 22%, 22/122, 10%, УСН 5%/7%, ИНН/КПП</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Блокировка расхождений до книги покупок</td></tr>
+<tr><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Сопоставление номенклатуры</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Штрихкод, артикул, история поставок, смысл</td><td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">Автосоздание «Поступления товаров и услуг»</td></tr>
+</tbody>
+</table>
+</div>
 </section>
 <section>
 <h2>Практика внедрения и смежные сценарии</h2>
-<p>Перейти к готовым решениям: <a href="/services/document-automation/">автоматический документооборот и OCR первички</a>, <a href="/cases/manufacturing-edi-automation/">кейс промышленного ЭДО в 1С:ERP и SAP</a> и <a href="/services/debt-control/">контроль дебиторки и претензий</a>.</p>
+<p>Перейти к готовым решениям: <a href="/services/document-automation/">автоматический документооборот и OCR первички</a>, <a href="/calculator/vat-22/">онлайн-калькулятор НДС 22%</a>, <a href="/cases/manufacturing-edi-automation/">кейс промышленного ЭДО в 1С:ERP и SAP</a> и <a href="/services/debt-control/">контроль дебиторки и претензий</a>.</p>
 </section>
 <p style="margin-top:28px;font-size:0.9rem;color:var(--text-3);">Материал подготовлен инженерной командой платформы <strong>АвтоПилот (ai-avtopilot.ru)</strong>. Перейти в <a href="/guides/">каталог всех гайдов</a> или <a href="/services/">каталог решений 1С/CRM/ЭДО</a>.</p>
 </article>
@@ -373,6 +387,7 @@
 <a href="/pricing/">Цены</a>
 <a href="/calculator/">Калькулятор</a>
 <a href="/calculator/self-employed/">Калькулятор самозанятых</a>
+<a href="/calculator/vat-22/">Калькулятор НДС 22%</a>
 <a href="/faq/">FAQ</a>
 <a href="/#contact">Контакты</a>
 </div>
@@ -1373,7 +1388,5 @@
 }
 </script>
 <!--/email_off-->
-<!-- Deferred Scripts (Eliminates Critical Request Chains) -->
-<script crossorigin="" src="/assets/index-Bx30wa4i.js?v=2.6.9" type="module"></script>
 </body>
 </html>

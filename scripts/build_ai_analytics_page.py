@@ -23,7 +23,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 from other_services_block import render_other_services_section, get_other_services_carousel_js
-from sync_pages import get_css_hash
+from sync_pages import get_css_hash, get_js_hash, sync_head_assets
 
 INDEX_PATH = os.path.join(PROJECT_DIR, "index.html")
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "services", "ai-analytics")
@@ -36,11 +36,7 @@ with open(INDEX_PATH, "r", encoding="utf-8") as f:
 
 soup = BeautifulSoup(html_content, "html.parser")
 
-app_style = soup.find("style", attrs={"id": "app-styles"})
-if app_style:
-    app_style.replace_with(
-        soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={get_css_hash()}")
-    )
+sync_head_assets(soup, css_hash=get_css_hash(), js_hash=get_js_hash())
 
 # 1. Update Head metadata
 title_tag = soup.find("title")
@@ -50,7 +46,7 @@ if title_tag:
 desc_tag = soup.find("meta", attrs={"name": "description"})
 if desc_tag:
     desc_tag["content"] = (
-        "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 10 дней, "
+        "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 14 дней, "
         "расчет неснижаемого остатка и контроль цен. Запустите пилот за 7 дней."
     )
 
@@ -71,13 +67,13 @@ for prop, val in [
     ("og:url", "https://ai-avtopilot.ru/services/ai-analytics/"),
     (
         "og:description",
-        "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 10 дней, "
+        "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 14 дней, "
         "расчет неснижаемого остатка и контроль цен. Запустите пилот за 7 дней.",
     ),
     ("twitter:title", "Предиктивная аналитика 1С и цен | АвтоПилот"),
     (
         "twitter:description",
-        "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 10 дней, "
+        "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 14 дней, "
         "расчет неснижаемого остатка и контроль цен. Запустите пилот за 7 дней.",
     ),
 ]:
@@ -123,7 +119,7 @@ if json_ld and json_ld.string:
                 "@id": "https://ai-avtopilot.ru/services/ai-analytics/#service",
                 "name": "АвтоПилот: Предиктивная ИИ-аналитика 1С",
                 "provider": {"@id": "https://ai-avtopilot.ru/#organization"},
-                "description": "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 10 дней, расчет неснижаемого остатка и контроль цен. Запустите пилот за 7 дней.",
+                "description": "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 14 дней, расчет неснижаемого остатка и контроль цен. Запустите пилот за 7 дней.",
                 "offers": {
                     "@type": "AggregateOffer",
                     "lowPrice": "50000",

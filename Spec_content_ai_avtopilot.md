@@ -4,7 +4,7 @@
 > **Status**: Production Deployed | **Target**: [ai-avtopilot.ru](https://ai-avtopilot.ru/) | **Geo**: Russian Federation (Nationwide B2B)  
 > **Inventory**: 54 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Sub-Calculators, 24 Services, 11 Cases, 5 MoFu/ToFu Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
 > **Search Targets**: Yandex (Web + «Нейро»), Google RU (AI Overviews), Perplexity, Klerk.ru, Infostart.ru  
-> **Verification**: **94 / 94 `--fast` PASS** + **121 / 121 `--e2e` PASS** (Waves 4–10 P0/P1 complete) | **AI Slop**: **0 Markers** across all 54 URLs
+> **Verification**: **85 / 85 `--fast` PASS** + **--cwv PASS** (Waves 4–11 P0/P1 complete) | **AI Slop**: **0 Markers** across all 54 URLs
 ---
 
 ## 1. Demand Capture Topology & Architecture
@@ -166,8 +166,8 @@ sequenceDiagram
 ## 3. Production Status & Execution Roadmap
 
 ### 3.1. Completed Milestones (Current Baseline)
-- ✅ **Core Infrastructure & Design System**: Inlined CSS (~87 KB on `/` & legacy subpages; shared `/assets/css/styles.min.css?v=82892ba5` across 6 standalone hubs, 22 services, `/pricing/`, `/calculator/self-employed/`, 11 cases, and 6 `/guides/*` pages), local WOFF2 font subsetting, WCAG AA contrast, responsive down to 320px.
-- ✅ **Standalone Hubs & De-duplication (`D-02`, Waves 4–10)**: Replaced cloned hubs with standalone external-CSS hubs (<70 KB) with DOM `.breadcrumbs`, `noindex, follow` on `/dashboard/` & `/contact/`, added `/calculator/vat-22/`, deduplicated `<main>` hubs & `<=580px` SERP titles (`50` canonical URLs in `sitemap.xml`), and unified 3-card static grids in `#cases`.
+- ✅ **Core Infrastructure & Design System**: Inlined CSS (~76 KB on `/`; single unified `sha256[:8]` `/assets/css/styles.min.css?v=61cbe4c9` and deferred `/assets/index-Bx30wa4i.js?v=154edd8c` across all subpages including `/guides/*`, `/calculator/*`, and `/privacy.html`), local WOFF2 font subsetting, WCAG AA contrast, responsive down to 320px, zero external Google Fonts in CSP.
+- ✅ **Standalone Hubs & De-duplication (`D-02`, Waves 4–11)**: Replaced cloned hubs with standalone external-CSS hubs (<70 KB) with DOM `.breadcrumbs`, `noindex, follow` + `robots.txt` `Disallow` on `/dashboard/` & `/contact/`, added `/calculator/vat-22/` with site-wide footer PageRank links, deduplicated `<main>` hubs & `<=580px` SERP titles (`50` canonical URLs in `sitemap.xml` with noise-filtered `<lastmod>`), and unified 3-card static grids in `#cases`.
 - ✅ **Semantic Interactive Patterns (`D-08`)**: Replaced multi-line 40-word `<a>` card wrappers and 132 inline `onclick`s with clean short heading links + CSS `::after` overlay; bidirectional `Service ↔ Case` linking across 72 service case cards and 11 case pages; Case DOM FAQ parity (`.faq__grid`) and static terminal guard (`data-static-terminal="true"`).
 - ✅ **Schema.org & Truth-Table Consistency (`D-06`, `D-11`)**: Removed `Offer price:"0"` and `icon.svg` logos (`apple-touch-icon.png`), stripped inherited `WebSite`/`hasOfferCatalog` on secondary pages, synchronized VAT 22% (425-ФЗ) and unified `fintech` KPI metrics and `llms*.txt`.
 - ✅ **Content Hub & GEO Citations (`D-10`, `D-12`)**: Differentiated overlapping commercial pages and launched `/guides/` hub + 5 MoFu/ToFu guides with `<blockquote cite="...">` primary citations and brand disambiguation `АвтоПилот (ai-avtopilot.ru)`.

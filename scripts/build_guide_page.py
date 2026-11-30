@@ -17,19 +17,16 @@ GUIDES_DATA_PATH = ROOT_DIR / "data" / "guides_data.json"
 PRUNE_SECTIONS = ("calculator", "compare", "services", "cases", "pricing", "dashboard")
 
 
-def get_css_hash() -> str:
-    raw = CSS_PATH.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    return hashlib.md5(raw).hexdigest()[:8]
+import sys
+
+from sync_pages import get_css_hash, get_js_hash, sync_head_assets
 
 
 def _prepare_base_soup(
     master_html: str, css_hash: str, title: str, desc: str, keywords: str, canonical: str
 ) -> BeautifulSoup:
     soup = BeautifulSoup(master_html, "html.parser")
-
-    app_style = soup.find("style", id="app-styles")
-    if app_style:
-        app_style.replace_with(soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}"))
+    sync_head_assets(soup, css_hash=css_hash, js_hash=get_js_hash())
 
     if soup.title:
         soup.title.string = title
@@ -276,7 +273,32 @@ def build_article(master_html: str, css_hash: str, g: dict) -> Path:
         if sec.get("bullets"):
             lis = "\n".join([f"          <li>{b}</li>" for b in sec["bullets"]])
             bullets = f"\n        <ul>\n{lis}\n        </ul>"
-        sec_blocks.append(f"      <section>\n        <h2>{sec['h2']}</h2>\n{ps}{bullets}\n      </section>")
+        table_html = ""
+        if sec.get("table"):
+            tbl = sec["table"]
+            ths = "".join([f'<th style="padding:10px 12px;">{h}</th>' for h in tbl["headers"]])
+            trs = "\n".join(
+                [
+                    "              <tr>"
+                    + "".join(
+                        [
+                            f'<td style="padding:10px 12px;border-top:1px solid rgba(255,255,255,.07);">{c}</td>'
+                            for c in row
+                        ]
+                    )
+                    + "</tr>"
+                    for row in tbl["rows"]
+                ]
+            )
+            table_html = (
+                f'\n        <div style="overflow-x:auto;margin:16px 0;border:1px solid rgba(255,255,255,.08);border-radius:10px;">\n'
+                f'          <table style="width:100%;border-collapse:collapse;font-size:.9rem;">\n'
+                f'            <thead><tr style="background:rgba(99,102,241,.12);text-align:left;">{ths}</tr></thead>\n'
+                f"            <tbody>\n{trs}\n            </tbody>\n"
+                f"          </table>\n"
+                f"        </div>"
+            )
+        sec_blocks.append(f"      <section>\n        <h2>{sec['h2']}</h2>\n{ps}{bullets}{table_html}\n      </section>")
 
     q = g["quote"]
     article_html = f"""  <section id="guide-body" style="padding:36px 0 40px">

@@ -366,9 +366,41 @@ SUBPAGES_SPEC = {
 }
 
 
+JS_PATH = os.path.join(ROOT_DIR, "assets", "index-Bx30wa4i.js")
+
+
 def get_css_hash() -> str:
     raw = open(CSS_PATH, "rb").read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
     return hashlib.sha256(raw).hexdigest()[:8]
+
+
+def get_js_hash() -> str:
+    raw = open(JS_PATH, "rb").read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(raw).hexdigest()[:8]
+
+
+def sync_head_assets(soup: BeautifulSoup, css_hash: str | None = None, js_hash: str | None = None) -> None:
+    """Normalizes single versioned stylesheet link and deferred core JS script on parsed pages."""
+    css_hash = css_hash or get_css_hash()
+    js_hash = js_hash or get_js_hash()
+    target_css = f"/assets/css/styles.min.css?v={css_hash}"
+    target_js = f"/assets/index-Bx30wa4i.js?v={js_hash}"
+
+    for old_link in list(soup.find_all("link", href=lambda h: isinstance(h, str) and "styles.min.css" in h)):
+        old_link.decompose()
+
+    app_style = soup.find("style", attrs={"id": "app-styles"})
+    new_link = soup.new_tag("link", rel="stylesheet", href=target_css)
+    if app_style:
+        app_style.replace_with(new_link)
+    elif soup.head:
+        soup.head.append(new_link)
+
+    for script_tag in soup.find_all("script", src=lambda s: isinstance(s, str) and "index-Bx30wa4i.js" in s):
+        script_tag.attrs.pop("type", None)
+        script_tag.attrs.pop("crossorigin", None)
+        script_tag["defer"] = ""
+        script_tag["src"] = target_js
 
 
 SERVICES_MATRIX_HTML = """
@@ -629,10 +661,8 @@ def generate_subpage(slug: str, spec: dict, master_html: str, css_hash: str) -> 
     soup = BeautifulSoup(master_html, "html.parser")
     canonical_url = f"https://ai-avtopilot.ru/{slug}/"
 
-    # 1. Swap inline #app-styles for external cached CSS
-    app_style = soup.find("style", attrs={"id": "app-styles"})
-    if app_style:
-        app_style.replace_with(soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}"))
+    # 1. Swap inline #app-styles for external cached CSS & deferred core JS
+    sync_head_assets(soup, css_hash=css_hash, js_hash=get_js_hash())
 
     # 2. Update Head Meta & Robots
     if soup.title:

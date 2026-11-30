@@ -1,10 +1,10 @@
 # Architectural Specification & Production Blueprint: ai-avtopilot.ru (Spec_ai_avtopilot.md)
 
 > **Standard**: ASD-STE100 (Simplified Technical English)  
-> **Status**: Production Hardened | **Updated**: 2026-11-29  
+> **Status**: Production Hardened | **Updated**: 2026-11-30  
 > **Live URL**: [https://ai-avtopilot.ru/](https://ai-avtopilot.ru/) | **Repo**: `Vlad-Voro/ai-avtopilot` (`main` - Private)  
 > **Local Root**: `d:\AI\data\ai-avtopilot` | **Inventory**: 54 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Calculators `/calculator/self-employed/` & `/calculator/vat-22/`, 24 Services, 11 Cases, 5 Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
-> **Verification Matrix**: **94 / 94 `--fast` PASS** + **121 / 121 `--e2e` PASS** + **20 / 20 `audit_runner --quick` PASS** + **630 Layout Matrix**
+> **Verification Matrix**: **85 / 85 `--fast` PASS** + **--cwv PASS** + **20 / 20 `audit_runner --quick` PASS** + **630 Layout Matrix**
 
 ---
 
@@ -257,10 +257,10 @@ index.html (Master Template) & Data Catalogs
 
 ---
 
-## 8. Verification Matrix: 153 Automated Checks
+## 8. Verification Matrix: Automated Multi-Tier Checks
 
 ```powershell
-# Fast In-Process Static, Security & Unit Suites (92 checks, < 1.5s)
+# Fast In-Process Static, Security & Unit Suites (85 checks, < 1.5s)
 node data/ai-avtopilot/tests/run_all.js --fast
 
 # Responsive Layout & Viewport Matrix (630 checks across 35 pages x 18 devices, ~13s)
@@ -342,7 +342,7 @@ node data/ai-avtopilot/tests/run_all.js
 - **Declarative Source**: `data/cases_data.json` and `data/cases_semantics.json`.
 
 ### 10.2. Internal Linking Mesh Invariant ($K_{24}$ & $K_{11}$)
-- **Service Silo Mesh ($K_{24}$)**: Tri-cluster 8/8/8 silo links per service page in `#other-services` (0 self-links, 0 redirect hops) plus `/calculator/self-employed/` in `.footer__links` (`43` incoming links).
+- **Service Silo Mesh ($K_{24}$)**: Tri-cluster 8/8/8 silo links per service page in `#other-services` (0 self-links, 0 redirect hops), plus both `/calculator/self-employed/` and `/calculator/vat-22/` in `.footer__links` across `/` and all active pages (0 footer links to `noindex` `/dashboard/` or `/contact/`).
 - **Case Silo Mesh ($K_{11}$)**: Every case page cross-links to all 10 sibling cases in `#cases` (110 total directed links, 0 self-links).
 
 ---
@@ -350,21 +350,24 @@ node data/ai-avtopilot/tests/run_all.js
 ## 11. Generation Protocol & Build CLI Commands
 
 ```powershell
-# 1. Rebuild dedicated service, case, pricing & custom pages BEFORE sync_pages:
+# 1. Rebuild dedicated service, case, guide, pricing & custom pages BEFORE sync_pages:
 python data/ai-avtopilot/scripts/build_service_page.py --all
 python data/ai-avtopilot/scripts/build_case_page.py --all
+python data/ai-avtopilot/scripts/build_guide_page.py
 python data/ai-avtopilot/scripts/build_pricing_page.py
 python data/ai-avtopilot/scripts/build_ai_analytics_page.py
 python data/ai-avtopilot/scripts/build_reporting_page.py
 
-# 2. Synchronize all 6 Multi-Entry Hub pages from index.html:
+# 2. Synchronize all Multi-Entry Hub pages from index.html & regenerate sitemap.xml:
 python data/ai-avtopilot/scripts/sync_pages.py
+python data/ai-avtopilot/scripts/seo/generate_sitemap.py
 
-# 3. Push instant indexation updates via IndexNow:
-python data/ai-avtopilot/scripts/seo/push_indexnow.py
+# 3. Validate documentation & sitemap parity:
+python data/ai-avtopilot/scripts/sync_docs.py --check
+python data/ai-avtopilot/scripts/seo/generate_sitemap.py --check
 
 # 4. Run full verification suite:
-node data/ai-avtopilot/tests/run_all.js --fast       # 92 fast checks (< 1.5s)
+node data/ai-avtopilot/tests/run_all.js --fast       # 85 fast checks (< 1s)
 node data/ai-avtopilot/tests/audit/audit_runner.js # 630 layout checks (~13s)
-node data/ai-avtopilot/tests/run_all.js --cwv        # 221 browser E2E + CWV checks (~22s)
+node data/ai-avtopilot/tests/run_all.js --cwv        # Browser E2E + CWV checks (~22s)
 ```

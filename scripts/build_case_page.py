@@ -59,30 +59,12 @@ def build_case_page(case_key: str) -> str:
 
     soup = BeautifulSoup(html_content, "html.parser")
 
-    # External Stylesheet support
-    css_path = os.path.join(PROJECT_DIR, "assets", "css", "styles.min.css")
-    if os.path.exists(css_path):
-        import hashlib
+    scripts_dir = os.path.dirname(os.path.abspath(__file__))
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from sync_pages import sync_head_assets
 
-        with open(css_path, "rb") as cf:
-            raw_css = cf.read().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-            css_hash = hashlib.sha256(raw_css).hexdigest()[:8]
-    else:
-        css_hash = "03f2d5b5"
-
-    app_style = soup.find("style", attrs={"id": "app-styles"})
-    if app_style:
-        new_link = soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}")
-        app_style.replace_with(new_link)
-    else:
-        css_link = soup.find("link", href=re.compile(r"/assets/css/styles\.min\.css"))
-        if css_link:
-            css_link["href"] = f"/assets/css/styles.min.css?v={css_hash}"
-        else:
-            head = soup.find("head")
-            if head:
-                new_link = soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}")
-                head.append(new_link)
+    sync_head_assets(soup)
 
     # 1. Update Head metadata
     title_tag = soup.find("title")

@@ -339,15 +339,21 @@ def generate_service_html(data: dict) -> str:
         ]
     )
 
-    # Extenal Stylesheet link
+    # External Stylesheet & JS Hashes
     css_path = ROOT_DIR / "assets" / "css" / "styles.min.css"
-    if css_path.exists():
-        import hashlib
+    js_path = ROOT_DIR / "assets" / "index-Bx30wa4i.js"
+    import hashlib
 
+    if css_path.exists():
         raw_css = css_path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-        css_hash = hashlib.md5(raw_css).hexdigest()[:8]
+        css_hash = hashlib.sha256(raw_css).hexdigest()[:8]
     else:
-        css_hash = "03f2d5b5"
+        css_hash = "61cbe4c9"
+    if js_path.exists():
+        raw_js = js_path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+        js_hash = hashlib.sha256(raw_js).hexdigest()[:8]
+    else:
+        js_hash = "154edd8c"
     stylesheet_tag = f'  <link rel="stylesheet" href="/assets/css/styles.min.css?v={css_hash}" />'
 
     html_out = f"""<!DOCTYPE html>
@@ -417,7 +423,7 @@ def generate_service_html(data: dict) -> str:
   </script>
 
   <!-- Security Headers & Policies -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://ai-avtopilot.ru https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev https://api.web3forms.com https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru wss://mc.yandex.com https://cloudflareinsights.com; frame-src https://mc.yandex.ru https://mc.yandex.com blob:; child-src https://mc.yandex.ru https://mc.yandex.com blob:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://mc.yandex.com https://yastatic.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://ai-avtopilot.ru https://mc.yandex.ru https://mc.yandex.com; connect-src 'self' https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev https://api.web3forms.com https://mc.yandex.ru https://mc.yandex.com wss://mc.yandex.ru wss://mc.yandex.com https://cloudflareinsights.com; frame-src https://mc.yandex.ru https://mc.yandex.com blob:; child-src https://mc.yandex.ru https://mc.yandex.com blob:;" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
@@ -440,14 +446,16 @@ def generate_service_html(data: dict) -> str:
   <!-- Preload Local Core Fonts -->
   <link rel="preload" href="/assets/fonts/Inter-400-1.woff2" as="font" type="font/woff2" crossorigin="" />
   <link rel="preload" href="/assets/fonts/Inter-400-6.woff2" as="font" type="font/woff2" crossorigin="" />
+  <link rel="preload" href="/assets/fonts/Outfit-600-14.woff2" as="font" type="font/woff2" crossorigin="" />
   <link rel="preload" href="/assets/fonts/JetBrainsMono-400-8.woff2" as="font" type="font/woff2" crossorigin="" />
   <link rel="preload" href="/assets/fonts/JetBrainsMono-400-12.woff2" as="font" type="font/woff2" crossorigin="" />
+  <link rel="preload" href="/assets/fonts/Inter-400-5.woff2" as="font" type="font/woff2" crossorigin="" />
 
   <!-- Extenal Stylesheet -->
 {stylesheet_tag}
 
   <!-- Scripts -->
-  <script type="module" crossorigin="" src="/assets/index-Bx30wa4i.js?v=2.6.9"></script>
+  <script defer src="/assets/index-Bx30wa4i.js?v={js_hash}"></script>
 
   <!-- Yandex.Metrika counter (Optimized Non-blocking) -->
   <script type="text/javascript">
@@ -516,7 +524,7 @@ def generate_service_html(data: dict) -> str:
         <li><a href="/pricing/" class="nav__link">Цены</a></li>
         <li><a href="/faq/" class="nav__link">FAQ</a></li>
         <li><a href="/guides/" class="nav__link">Гайды</a></li>
-        <li class="nav__link-mobile"><a href="/contact/" class="nav__link">Контакты</a></li>
+        <li class="nav__link-mobile"><a href="/#contact" class="nav__link">Контакты</a></li>
       </ul>      <a href="#contact" class="btn btn--nav">Получить аудит</a>
       <button class="nav__burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-links" id="burger">
         <span></span>
@@ -900,15 +908,16 @@ def generate_service_html(data: dict) -> str:
       </div>
       <div class="footer__links-row">
         <div class="footer__links">
-          <a href="/dashboard/">Дашборд</a>
+          <a href="/#dashboard">Дашборд</a>
           <a href="/services/">Услуги</a>
           <a href="/cases/">Кейсы</a>
           <a href="/guides/">Гайды</a>
           <a href="/pricing/">Цены</a>
           <a href="/calculator/">Калькулятор</a>
           <a href="/calculator/self-employed/">Калькулятор самозанятых</a>
+          <a href="/calculator/vat-22/">Калькулятор НДС 22%</a>
           <a href="/faq/">FAQ</a>
-          <a href="/contact/">Контакты</a>
+          <a href="/#contact">Контакты</a>
         </div>
         <div class="footer__meta-links">
           <!--email_off--><a href="mailto:contact@ai-avtopilot.ru" class="footer__email">contact@ai-avtopilot.ru</a><!--/email_off-->

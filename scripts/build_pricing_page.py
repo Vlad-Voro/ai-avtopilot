@@ -15,7 +15,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from pricing_block import PRICE_RANGE_TEXT, get_offer_catalog_items, render_pricing_section
-from sync_pages import _build_terminal_wrap
+from sync_pages import _build_terminal_wrap, get_css_hash, get_js_hash, sync_head_assets
 
 PRICING_URL = "https://ai-avtopilot.ru/pricing/"
 PRICING_TITLE = "Цены на внедрение ИИ-агентов в 1С | АвтоПилот"
@@ -229,15 +229,12 @@ def build_pricing_page() -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "index.html"
 
-    raw_css = css_path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-    css_hash = hashlib.sha256(raw_css).hexdigest()[:8]
+    css_hash = get_css_hash()
+    js_hash = get_js_hash()
     soup = BeautifulSoup(index_path.read_text(encoding="utf-8"), "html.parser")
 
-    # 1. Swap inline #app-styles for cached external styles.min.css
-    app_styles = soup.find("style", id="app-styles")
-    if app_styles:
-        link_tag = soup.new_tag("link", rel="stylesheet", href=f"/assets/css/styles.min.css?v={css_hash}")
-        app_styles.replace_with(link_tag)
+    # 1. Swap inline #app-styles for cached external styles.min.css & deferred core JS
+    sync_head_assets(soup, css_hash=css_hash, js_hash=js_hash)
 
     # 2. Update title, canonical, meta description, OG & Twitter
     if soup.title:

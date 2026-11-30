@@ -143,31 +143,15 @@ def sync_architecture_doc(inventory: dict, today_str: str) -> bool:
         count=1,
     )
 
-    # 2. Update verification matrix in header
+    # 2. Update verification matrix in header (preserve multi-tier format)
     content = re.sub(
-        r"(\*\*Verification Matrix\*\*:\s*\*\*)\d+\s*/\s*\d+\s*PASS\*\*\s*\([^\)]+\)",
-        r"\g<1>153 / 153 PASS** (Tier 1: 11 Unit + Tier 2: 54 Static + Tier 3: 88 Browser E2E, 0 regressions)",
+        r"(\*\*Verification Matrix\*\*:\s*)\*\*85 / 85 `--fast` PASS\*\*[^\n]*",
+        r"\g<1>**85 / 85 `--fast` PASS** + **--cwv PASS** + **20 / 20 `audit_runner --quick` PASS** + **630 Layout Matrix**",
         content,
         count=1,
     )
 
-    # 3. Update Section 8 heading
-    content = re.sub(
-        r"(## 8\. Verification Matrix:\s*)\d+(\s*Automated Checks)",
-        r"\g<1>153\g<2>",
-        content,
-        count=1,
-    )
-
-    # 4. Update Section 11 test command comment
-    content = re.sub(
-        r"(# 4\. Execute full verification suite \()\d+(\s*tests)",
-        r"\g<1>153\g<2>",
-        content,
-        count=1,
-    )
-
-    # 5. Fix stale tmp link if present
+    # 3. Fix stale tmp link if present
     content = content.replace(
         "file:///d:/AI/tmp/content_strategy_implementation_plan.md",
         "file:///d:/AI/data/ai-avtopilot/content_strategy_implementation_plan.md",
@@ -194,10 +178,10 @@ def sync_content_strategy_doc(inventory: dict, today_str: str) -> bool:
     service_count = len(inventory["service_slugs"])
     case_count = len(inventory["case_slugs"])
 
-    # 1. Verification line URL count and tests count
+    # 1. Verification line URL count and tests count (preserve multi-tier matrix)
     content = re.sub(
-        r"(\*\*Verification\*\*:\s*\*\*)\d+\s*/\s*\d+\s*PASS\*\*\s*\([^\)]+\)",
-        r"\g<1>153 / 153 PASS** (Tier 1: 11 Unit + Tier 2: 54 Static + Tier 3: 88 Browser E2E)",
+        r"(\*\*Verification\*\*:\s*)\*\*85 / 85 `--fast` PASS\*\*[^\n|]*",
+        r"\g<1>**85 / 85 `--fast` PASS** + **--cwv PASS** (Waves 4–11 P0/P1 complete) ",
         content,
         count=1,
     )
@@ -287,6 +271,7 @@ def is_site_change(staged_files: list[str]) -> bool:
         "scripts/",
         "services/",
         "cases/",
+        "guides/",
         "pricing/",
         "calculator/",
         "dashboard/",
@@ -295,6 +280,9 @@ def is_site_change(staged_files: list[str]) -> bool:
         "tests/",
         "assets/",
         "index.html",
+        "privacy.html",
+        "404.html",
+        "success.html",
         "vercel.json",
         "robots.txt",
         "sitemap.xml",

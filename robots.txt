@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
 Disallow: /*/index.html$
 Disallow: /404.html
 Disallow: /success.html
@@ -9,6 +11,8 @@ Disallow: /success.html
 User-agent: Yandex
 Allow: /
 Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
 Disallow: /*/index.html$
 Disallow: /404.html
 Disallow: /success.html
