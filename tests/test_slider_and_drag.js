@@ -226,7 +226,7 @@ async function runSliderAndDragSuite(options = {}) {
       });
 
       assert(VALID_START.includes(mobileDotsState.justifyContent) && mobileDotsState.firstDotLeftAligned, `Mobile services-dots justifyContent is start/left-aligned (got '${mobileDotsState.justifyContent}', aligned=${mobileDotsState.firstDotLeftAligned})`);
-      assert(mobileDotsState.dotsCount === 24, `Mobile services-dots has 24 dots (got ${mobileDotsState.dotsCount})`);
+      assert(mobileDotsState.dotsCount === 25, `Mobile services-dots has 25 dots (got ${mobileDotsState.dotsCount})`);
 
       // Scroll services container to 9th card (idx 8) and verify active dot auto-centers in viewport
       const autoCenterResult = await mobilePage.evaluate(async () => {

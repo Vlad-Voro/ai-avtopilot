@@ -164,6 +164,7 @@ $$\text{Годовая экономия (₽)} = N_{\text{сотрудников
 - **1С:УАТ и автоматизация логистики**: https://ai-avtopilot.ru/services/fleet-logistics/
 - **1С:ERP Производство и учет**: https://ai-avtopilot.ru/services/manufacturing-automation/
 - **Автоматизация и ИИ-боты для Авито**: https://ai-avtopilot.ru/services/avito-automation/
+- **Оптимизация сайта под ИИ (GEO / AI SEO)**: https://ai-avtopilot.ru/services/ai-site-optimization/
 - **Автоотчётность и P&L из 1С**: https://ai-avtopilot.ru/services/automated-reporting/
 - **Предиктивная ИИ-аналитика 1С**: https://ai-avtopilot.ru/services/ai-analytics/
 - **Интеграция 1С, CRM и ERP**: https://ai-avtopilot.ru/services/system-integration/
@@ -196,6 +197,8 @@ $$\text{Годовая экономия (₽)} = N_{\text{сотрудников
 - **Кейс учета претензий и дебиторки**: https://ai-avtopilot.ru/cases/claims-dispute-automation/
 - **Кейс автоответов на отзывы нейросетью**: https://ai-avtopilot.ru/cases/reviews-reputation-automation/
 - **Кейс подбора автозапчастей по VIN (СТО)**: https://ai-avtopilot.ru/cases/auto-dealer-parts-automation/
+- **Кейс оптимизации B2C-магазина под ИИ (14 500 SKU, 1С:УТ)**: https://ai-avtopilot.ru/cases/ai-site-optimization-ecommerce/
+- **Кейс GEO и AI SEO для сайта подрядчика услуг (3 региона, Битрикс24)**: https://ai-avtopilot.ru/cases/ai-site-optimization-contractor/
 - **Калькулятор окупаемости ROI**: https://ai-avtopilot.ru/calculator/
 - **Калькулятор налога самозанятого (НПД)**: https://ai-avtopilot.ru/calculator/self-employed/
 - **Калькулятор НДС 22% (с 2026 года) и ставки 10%/7%/5%**: https://ai-avtopilot.ru/calculator/vat-22/

@@ -84,6 +84,7 @@
 - 1С:УАТ и автоматизация логистики: https://ai-avtopilot.ru/services/fleet-logistics/
 - 1С:ERP Производство и учет сырья: https://ai-avtopilot.ru/services/manufacturing-automation/
 - Автоматизация и ИИ-боты для Авито: https://ai-avtopilot.ru/services/avito-automation/
+- Оптимизация сайта под ИИ (GEO и AI SEO): https://ai-avtopilot.ru/services/ai-site-optimization/
 - Автоматические отчеты по продажам, остаткам и P&L: https://ai-avtopilot.ru/services/automated-reporting/
 - Предиктивная ИИ-аналитика: https://ai-avtopilot.ru/services/ai-analytics/
 - Прямая интеграция 1С, CRM и ERP по API: https://ai-avtopilot.ru/services/system-integration/
@@ -116,6 +117,8 @@
 - Кейс учета претензий и дебиторки (ТОРГ-2, ст. 395 ГК РФ, 1С:ERP): https://ai-avtopilot.ru/cases/claims-dispute-automation/
 - Кейс автоответов на отзывы нейросетью (SERM / ORM, 2ГИС, Яндекс Карты): https://ai-avtopilot.ru/cases/reviews-reputation-automation/
 - Кейс подбора автозапчастей по VIN (45 СТО, 1С:Альфа-Авто): https://ai-avtopilot.ru/cases/auto-dealer-parts-automation/
+- Кейс оптимизации B2C-магазина под ИИ (14 500 SKU, 1С:УТ): https://ai-avtopilot.ru/cases/ai-site-optimization-ecommerce/
+- Кейс GEO и AI SEO для сайта подрядчика услуг (3 региона, Битрикс24): https://ai-avtopilot.ru/cases/ai-site-optimization-contractor/
 - Калькулятор ROI: https://ai-avtopilot.ru/calculator/
 - Калькулятор налога самозанятого (НПД): https://ai-avtopilot.ru/calculator/self-employed/
 - Калькулятор НДС 22% (с 2026 года) для 1С и ЭДО: https://ai-avtopilot.ru/calculator/vat-22/

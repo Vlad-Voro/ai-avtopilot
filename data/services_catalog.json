@@ -391,6 +391,23 @@
     "is_flagship": false
   },
   {
+    "slug": "ai-site-optimization",
+    "title": "Оптимизация сайта под ИИ",
+    "url": "/services/ai-site-optimization/",
+    "icon": "🌐",
+    "desc": "Настройка GEO, llms.txt и Schema.org, чтобы нейросети Алиса, ChatGPT и Perplexity рекомендовали ваш бизнес и коммерческий каталог.",
+    "tags": [
+      "GEO / AI SEO",
+      "llms.txt",
+      "Schema.org",
+      "Яндекс и ИИ"
+    ],
+    "aria_label": "Оптимизация сайта под ИИ: подробнее о настройке GEO, llms.txt и разметки Schema.org для роста заявок",
+    "class_extra": "",
+    "cluster": "marketing",
+    "is_flagship": false
+  },
+  {
     "slug": "rapid-pilot",
     "icon": "⚡",
     "desc": "Пилотный робот за 7 дней. Видимый результат до подписания основного контракта.",

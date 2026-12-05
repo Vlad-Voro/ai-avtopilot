@@ -29,6 +29,19 @@ def render_other_services_cards(current_slug: str, catalog: list = None) -> str:
     if curr_item and "cluster" in curr_item:
         cluster = curr_item["cluster"]
         intra_siblings = [s for s in catalog if s.get("cluster") == cluster and s["slug"] != current_slug]
+        if len(intra_siblings) > 7:
+            # Keep strict 7 intra-cluster + 2 cross-flagship = 9 Silo quota even when a cluster grows past 8 services.
+            if curr_item.get("is_flagship"):
+                intra_siblings = intra_siblings[:7]
+            else:
+                cluster_flagships = [s for s in intra_siblings if s.get("is_flagship")]
+                non_flagships = [s for s in catalog if s.get("cluster") == cluster and not s.get("is_flagship")]
+                curr_idx = next((i for i, s in enumerate(non_flagships) if s["slug"] == current_slug), 0)
+                needed = 7 - len(cluster_flagships)
+                cyclic_pool = [
+                    non_flagships[(curr_idx + offset) % len(non_flagships)] for offset in range(1, needed + 1)
+                ]
+                intra_siblings = cluster_flagships + cyclic_pool
         cross_flagships = [s for s in catalog if s.get("cluster") != cluster and s.get("is_flagship")]
         siblings = intra_siblings + cross_flagships
         expected_siblings = 9

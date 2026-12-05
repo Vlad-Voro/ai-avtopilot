@@ -98,6 +98,10 @@ def generate_service_html(data: dict) -> str:
             "ai-agents-wb-ozon-vs-retail",
             "Автоматизация маркетплейсов WB/Ozon vs оффлайн-ритейл в 1С:УТ",
         ),
+        "ai-site-optimization": (
+            "roi-ai-automation-formula",
+            "Формула расчёта ROI и экономический эффект ИИ-автоматизации (80%)",
+        ),
     }
     guide_slug, guide_title = service_to_guide.get(
         slug, ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами")

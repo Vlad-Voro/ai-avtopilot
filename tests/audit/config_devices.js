@@ -242,10 +242,11 @@ const _RAW_PAGES = [
   { slug: 'services/ai-agents', name: 'Услуга: ИИ-агенты для бизнеса', category: 'service', hasBreadcrumbs: true },
   { slug: 'services/manufacturing-automation', name: 'Услуга: 1С:ERP Производство', category: 'service', hasBreadcrumbs: true },
   { slug: 'services/avito-automation', name: 'Услуга: Боты для Авито', category: 'service', hasBreadcrumbs: true },
+  { slug: 'services/ai-site-optimization', name: 'Услуга: Оптимизация сайта под ИИ', category: 'service', hasBreadcrumbs: true },
   { slug: 'calculator/self-employed', name: 'Калькулятор самозанятых (НПД)', category: 'tool', hasBreadcrumbs: true, hasFaq: true },
   { slug: 'calculator/vat-22', name: 'Калькулятор НДС 22% (2026)', category: 'tool', hasBreadcrumbs: true, hasFaq: true },
 
-  // Case Studies (11)
+  // Case Studies (13)
   { slug: 'cases/fintech-transaction-reconciliation', name: 'Кейс: Финтех сверка', category: 'case', hasBreadcrumbs: true },
   { slug: 'cases/hr-recruitment-automation', name: 'Кейс: HR-найм', category: 'case', hasBreadcrumbs: true },
   { slug: 'cases/manufacturing-edi-automation', name: 'Кейс: Производство и ЭДО', category: 'case', hasBreadcrumbs: true },
@@ -257,6 +258,8 @@ const _RAW_PAGES = [
   { slug: 'cases/claims-dispute-automation', name: 'Кейс: Претензии и ТОРГ-2', category: 'case', hasBreadcrumbs: true },
   { slug: 'cases/reviews-reputation-automation', name: 'Кейс: Отзывы и SERM', category: 'case', hasBreadcrumbs: true },
   { slug: 'cases/auto-dealer-parts-automation', name: 'Кейс: СТО и подбор по VIN', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/ai-site-optimization-ecommerce', name: 'Кейс: GEO B2C-магазина', category: 'case', hasBreadcrumbs: true },
+  { slug: 'cases/ai-site-optimization-contractor', name: 'Кейс: GEO подрядчика', category: 'case', hasBreadcrumbs: true },
 
   // Guides Hub & Articles (6)
   { slug: 'guides', name: 'Хаб: Гайды', category: 'guide-hub', hasBreadcrumbs: true },

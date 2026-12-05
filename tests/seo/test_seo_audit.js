@@ -1,7 +1,7 @@
 /**
  * Automated Technical & SEO Verification Suite for ai-avtopilot.ru
  * Validates On-Page SEO, Crawlability, Directives, Microdata (JSON-LD),
- * Internal Navigation Integrity, and Canonicalization across all 51 pages.
+ * Internal Navigation Integrity, and Canonicalization across all 54 pages.
  */
 
 const fs = require('fs');
@@ -476,7 +476,7 @@ function runSeoSuite() {
     assert.strictEqual(key, 'd8a24f0c9b7e416a9e3d81b7e651c4a0', 'IndexNow key mismatch');
   });
 
-  runCheck('SEO-26', 'All 24 service landing pages contain #other-services positioned strictly below #contact with 9 Silo sibling links and 0 self-links', () => {
+  runCheck('SEO-26', 'All 25 service landing pages contain #other-services positioned strictly below #contact with 9 Silo sibling links and 0 self-links', () => {
     ALL_SERVICE_PAGES.forEach(slug => {
       const rel = `${slug}/index.html`;
       assert.ok(fs.existsSync(path.join(ROOT_DIR, rel)), `Service page ${slug} must exist`);
@@ -503,7 +503,7 @@ function runSeoSuite() {
     });
   });
 
-  runCheck('SEO-27', 'All 11 case study landing pages contain #cases (Другие кейсы) positioned strictly below #contact', () => {
+  runCheck('SEO-27', 'All 13 case study landing pages contain #cases (Другие кейсы) positioned strictly below #contact', () => {
     ALL_CASE_PAGES.forEach(slug => {
       const rel = `${slug}/index.html`;
       assert.ok(fs.existsSync(path.join(ROOT_DIR, rel)), `Case page ${slug} must exist`);

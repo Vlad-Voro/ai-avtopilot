@@ -2,9 +2,9 @@
 
 > **Standard**: ASD-STE100 (Simplified Technical English) / SDR  
 > **Status**: Production Deployed | **Target**: [ai-avtopilot.ru](https://ai-avtopilot.ru/) | **Geo**: Russian Federation (Nationwide B2B)  
-> **Inventory**: 54 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Sub-Calculators, 24 Services, 11 Cases, 5 MoFu/ToFu Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
+> **Inventory**: 57 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Sub-Calculators, 25 Services, 13 Cases, 5 MoFu/ToFu Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
 > **Search Targets**: Yandex (Web + «Нейро»), Google RU (AI Overviews), Perplexity, Klerk.ru, Infostart.ru  
-> **Verification**: **85 / 85 `--fast` PASS** + **--cwv PASS** (Waves 4–11 P0/P1 complete) | **AI Slop**: **0 Markers** across all 54 URLs
+> **Verification**: **85 / 85 `--fast` PASS** + **--cwv PASS** (Waves 4–11 P0/P1 complete) | **AI Slop**: **0 Markers** across all 57 URLs
 ---
 
 ## 1. Demand Capture Topology & Architecture
@@ -18,12 +18,12 @@ flowchart TD
         Val -- "Validated Pool" --> Brief["Validated Semantics Matrix"]
     end
 
-    subgraph Architecture ["2. Production Silo Architecture (54 URLs)"]
+    subgraph Architecture ["2. Production Silo Architecture (57 URLs)"]
         Root["/ (Main Landing Page)"]
         Hubs["8 Hub Pages (/services/, /cases/, /pricing/, /calculator/, /guides/, /faq/, + noindex /dashboard/, /contact/)"]
         SubCalc["2 Sub-Calculators (/calculator/self-employed/, /calculator/vat-22/)"]
-        T1["24 Dedicated Service Pages (/services/*)"]
-        T3["11 Applied Case Studies (/cases/*)"]
+        T1["25 Dedicated Service Pages (/services/*)"]
+        T3["13 Applied Case Studies (/cases/*)"]
         G1["5 MoFu/ToFu Guide Articles (/guides/*)"]
         Util["3 Utility Pages (/privacy.html, /404.html, /success.html) + Stub (/automated-reporting/)"]
     end
@@ -45,7 +45,7 @@ flowchart TD
     Brief --> Architecture --> Pipeline --> Conversion
 ```
 
-### 1.1. Production Page Inventory (54 URLs)
+### 1.1. Production Page Inventory (57 URLs)
 
 | Route / Slug | Page Type | Core B2B Scope & Value Proposition | Key Metric / KPI |
 | :--- | :--- | :--- | :--- |
@@ -56,8 +56,8 @@ flowchart TD
 | `/guides/diadoc-sbis-ai-ocr/` | Guide | Diadoc/SBIS UPD OCR, VAT 22% (425-FZ) checks, and 1C:ERP NSI matching. | −90% manual EDI |
 | `/guides/roi-ai-automation-formula/` | Guide | Conservative 80% payroll savings ROI model and pilot acceptance gates. | +340% avg ROI |
 | `/guides/ai-agents-wb-ozon-vs-retail/` | Guide | Marketplace API & DRR auto-bidder vs offline retail ROP auto-order in 1C. | Zero overselling |
-| `/services/` | Hub | Complete catalog of enterprise automation scenarios and 1C integrations. | 24 scenarios |
-| `/cases/` | Hub | Enterprise case studies with verified metrics and 1C architecture workflows. | 11 case studies |
+| `/services/` | Hub | Complete catalog of enterprise automation scenarios and 1C integrations. | 25 scenarios |
+| `/cases/` | Hub | Enterprise & B2C case studies with verified metrics and architecture workflows. | 13 case studies |
 | `/pricing/` | Hub | Transparent B2B pricing tiers (Pilot from 50k ₽, Turnkey 125k–275k ₽, On-Premise from 400k ₽), Cloud vs On-Premise & SLA. | 100% pilot credit |
 | `/calculator/` | Tool Hub | Interactive B2B routine savings and payback estimator. | Real-time ROI |
 | `/calculator/self-employed/` | Tool Hub | Self-employed NPD 4%/6% tax calc, 2.4M ₽ threshold, 1C DirectBank & FTS compliance. | 0 ms TBT, 28.9% employer savings |
@@ -89,6 +89,7 @@ flowchart TD
 | `/services/ai-agents/` | Service | Autonomous AI agents & multi-agent swarms in 1C contour, SDR & UPD audit. | 3s response, 100% On-Premise 152-FZ |
 | `/services/manufacturing-automation/` | Service | 1C:ERP workshop MES dispatching, raw materials write-off, real-time costing. | 5m batch cost calc, −90% paper |
 | `/services/avito-automation/` | Service | Avito Messenger API, 1C:UT/ERP stock sync, 24/7 lead capture, 0 bans. | 30s response, +35% conversion |
+| `/services/ai-site-optimization/` | Service | AI site optimization (GEO / AI SEO): `llms.txt`, Schema.org `@graph`, E-E-A-T factoids & B2C/contractor SEO. | +40% AI citations, 7-day pilot |
 | `/cases/retail-inventory-automation/` | Case | Retail network (230 stores): -72% manual accounting, 9,200 hrs/yr saved. | −72% labor, +18% turnover |
 | `/cases/manufacturing-edi-automation/` | Case | Manufacturing plant: -90% paper EDI, period close in 5 min vs 3 days. | $\ge 400\%$ ROI |
 | `/cases/service-center-ai-operator/` | Case | Service center (40k clients/mo): 80.4% autonomous resolution. | 80.4% automated, 3 ₽/lead |
@@ -100,19 +101,21 @@ flowchart TD
 | `/cases/reviews-reputation-automation/` | Case | Multi-location clinic: 24/7 Yandex/2GIS monitoring and incident escalation. | 4.9★ rating retained |
 | `/cases/tender-procurement-automation/` | Case | Industrial supply: automated RFP analysis and 1C:ERP margin calculation. | 3x tender volume |
 | `/cases/auto-dealer-parts-automation/` | Case | Auto repair network (45 stations): VIN parts lookup in 40s, 0.4% error rate. | 40s VIN lookup, +18% margin |
+| `/cases/ai-site-optimization-ecommerce/` | Case | Commercial B2C store (14,500 SKU, 1C:UT): SSR catalog, Product `@graph`, auto `llms-full.txt`. | ×3.4 AI citations, +46% SEO |
+| `/cases/ai-site-optimization-contractor/` | Case | Commercial engineering contractor (3 regions, Bitrix24): PDF estimates to SSR factoids & `Service @graph`. | ×2.8 AI leads, −38% CPL |
 | `/privacy.html` | Utility | 152-FZ compliant personal data processing policy. | Legal compliance |
 | `/404.html` | Utility | Clean route fallback preserving original requested path. | Client state recovery |
 | `/success.html` | Utility | Conversion confirmation page with direct Telegram contact action. | Post-submit UX |
 
 ### 1.2. Internal Linking Mesh & Tri-Cluster Silo Architecture
-- **Tri-Cluster Silo Architecture (8/8/8 Partition)**: All 24 service landing pages are partitioned into 3 balanced thematic clusters (8 services each):
+- **Tri-Cluster Silo Architecture (8/9/8 Partition)**: All 25 service landing pages are partitioned into 3 thematic clusters:
   - *Cluster A (Finance & ERP)*: `automated-reporting` (★ Flagship), `ai-analytics`, `debt-control`, `specifications-kp`, `tender-automation`, `construction-estimate-audit`, `document-automation`, `rapid-pilot`.
-  - *Cluster B (Marketing & CRM)*: `ai-agents` (★ Flagship), `marketing-automation`, `customer-support`, `speech-analytics`, `reviews-reputation`, `b2b-outbound`, `customer-retention`, `avito-automation`.
+  - *Cluster B (Marketing & CRM)*: `ai-agents` (★ Flagship), `marketing-automation`, `customer-support`, `speech-analytics`, `reviews-reputation`, `b2b-outbound`, `customer-retention`, `avito-automation`, `ai-site-optimization`.
   - *Cluster C (Operations & Logistics)*: `system-integration` (★ Flagship), `retail-inventory`, `price-monitoring`, `hr-recruitment`, `marketplace-automation`, `knowledge-base-rag`, `fleet-logistics`, `manufacturing-automation`.
-- **Deterministic 9-Link Budget**: Each service page renders **exactly 9 links** in `#other-services` positioned strictly below `#contact`: 7 intra-cluster siblings + 2 cross-cluster flagships. Flagships receive $23 / 7 \approx 3.3\times$ higher in-link density, boosting PageRank by +49% (0.0315 vs 0.0211).
+- **Deterministic 9-Link Budget**: Each service page renders **exactly 9 links** in `#other-services` positioned strictly below `#contact`: 7 intra-cluster siblings (including cluster flagship for non-flagships via deterministic cyclic slice when cluster $>8$) + 2 cross-cluster flagships. Flagships receive higher in-link density.
 - **Strict 3-Case Invariant**: Every service page displays exactly 3 applied case cards in `#cases` (`.cases__grid--static`). Eliminates empty slots in 3-column desktop layout.
-- **Case Silo Mesh ($K_{11}$)**: Each of the 11 case pages cross-links to all 10 sibling cases in `#cases` strictly below `#contact` (110 directed internal links, 0 self-links).
-- **Anti-Cannibalization & Anti-Slop Integrity**: All 11 cases feature unique domain modules, before/after compare blocks, and FAQs. All meta descriptions strictly adhere to the `ru_text_humanizer` standard (0 hard bans, 100/100 purity score, imperative verbs, 80–165 chars).
+- **Case Silo Mesh ($K_{13} \to 3$ deterministic cards)**: Each of the 13 case pages links to 3 deterministic sibling cases in `#cases` strictly below `#contact` alongside bidirectional links to its parent and related services.
+- **Anti-Cannibalization & Anti-Slop Integrity**: All 13 cases feature unique domain modules, before/after compare blocks, and FAQs. All meta descriptions strictly adhere to the `ru_text_humanizer` standard (0 hard bans, 100/100 purity score, imperative verbs, 70–160 chars).
 
 ---
 
@@ -167,11 +170,11 @@ sequenceDiagram
 
 ### 3.1. Completed Milestones (Current Baseline)
 - ✅ **Core Infrastructure & Design System**: Split critical/non-critical CSS (`critical.min.css` ~23.8 KB inlined in `<style id="app-styles">` + async `/assets/css/below.min.css?v=24199194`, unified `styles.min.css`) and deferred `/assets/index-Bx30wa4i.js?v=e63c15b0` across all subpages including `/guides/*`, `/calculator/*`, and `/privacy.html`, local *Inter* WOFF2 subsetting (critical path without `Inter-400-5`/`Outfit`/`JetBrains Mono`), WCAG AA contrast, responsive down to 320px (`<= 19`c single-line hero phrases), zero external Google Fonts in CSP.
-- ✅ **Standalone Hubs & De-duplication (`D-02`, Waves 4–11)**: Replaced cloned hubs with standalone external-CSS hubs (<70 KB) with DOM `.breadcrumbs`, `noindex, follow` + `robots.txt` `Disallow` on `/dashboard/` & `/contact/`, added `/calculator/vat-22/` with site-wide footer PageRank links, deduplicated `<main>` hubs & `<=580px` SERP titles (`50` canonical URLs in `sitemap.xml` with noise-filtered `<lastmod>`), and unified 3-card static grids in `#cases`.
-- ✅ **Semantic Interactive Patterns (`D-08`)**: Replaced multi-line 40-word `<a>` card wrappers and 132 inline `onclick`s with clean short heading links + CSS `::after` overlay; bidirectional `Service ↔ Case` linking across 72 service case cards and 11 case pages; Case DOM FAQ parity (`.faq__grid`) and static terminal guard (`data-static-terminal="true"`).
+- ✅ **Standalone Hubs & De-duplication (`D-02`, Waves 4–11)**: Replaced cloned hubs with standalone external-CSS hubs (<70 KB) with DOM `.breadcrumbs`, `noindex, follow` + `robots.txt` `Disallow` on `/dashboard/` & `/contact/`, added `/calculator/vat-22/` with site-wide footer PageRank links, deduplicated `<main>` hubs & `<=580px` SERP titles (`53` canonical URLs in `sitemap.xml` with noise-filtered `<lastmod>`), and unified 3-card static grids in `#cases`.
+- ✅ **Semantic Interactive Patterns (`D-08`)**: Replaced multi-line 40-word `<a>` card wrappers and 132 inline `onclick`s with clean short heading links + CSS `::after` overlay; bidirectional `Service ↔ Case` linking across 75 service case cards and 13 case pages; Case DOM FAQ parity (`.faq__grid`) and static terminal guard (`data-static-terminal="true"`).
 - ✅ **Schema.org & Truth-Table Consistency (`D-06`, `D-11`)**: Removed `Offer price:"0"` and `icon.svg` logos (`apple-touch-icon.png`), stripped inherited `WebSite`/`hasOfferCatalog` on secondary pages, synchronized VAT 22% (425-ФЗ) and unified `fintech` KPI metrics and `llms*.txt`.
 - ✅ **Content Hub & GEO Citations (`D-10`, `D-12`)**: Differentiated overlapping commercial pages and launched `/guides/` hub + 5 MoFu/ToFu guides with `<blockquote cite="...">` primary citations and brand disambiguation `АвтоПилот (ai-avtopilot.ru)`.
-- ✅ **Verification Suite**: 94/94 `--fast` passing (incl. `SEO-30`, `SEO-31`, `SEC-10` across 51 form pages), 121/121 `--e2e` PASS, CWV deterministic FCP capture (`test_cwv_speed.js`), Wave 9–10 Playwright & layout verification PASS (`audit_runner --quick` 20/20).
+- ✅ **Verification Suite**: `--fast` passing (incl. `SEO-30`, `SEO-31`, `SEC-10` across 54 form pages), `--cwv` PASS, layout verification PASS (`audit_runner`).
 
 ### 3.2. Future Expansion Roadmap
 - **Sprint 4 (Combinatorial Matrix & Long-Tail Registry)**:

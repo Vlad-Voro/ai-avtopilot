@@ -1,9 +1,9 @@
 # Architectural Specification & Production Blueprint: ai-avtopilot.ru (Spec_ai_avtopilot.md)
 
 > **Standard**: ASD-STE100 (Simplified Technical English)  
-> **Status**: Production Hardened | **Updated**: 2026-12-01  
+> **Status**: Production Hardened | **Updated**: 2026-12-05  
 > **Live URL**: [https://ai-avtopilot.ru/](https://ai-avtopilot.ru/) | **Repo**: `Vlad-Voro/ai-avtopilot` (`main` - Private)  
-> **Local Root**: `d:\AI\data\ai-avtopilot` | **Inventory**: 54 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Calculators `/calculator/self-employed/` & `/calculator/vat-22/`, 24 Services, 11 Cases, 5 Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
+> **Local Root**: `d:\AI\data\ai-avtopilot` | **Inventory**: 57 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Calculators `/calculator/self-employed/` & `/calculator/vat-22/`, 25 Services, 13 Cases, 5 Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
 > **Verification Matrix**: **85 / 85 `--fast` PASS** + **--cwv PASS** + **20 / 20 `audit_runner --quick` PASS** + **630 Layout Matrix**
 
 ---
@@ -23,12 +23,12 @@ flowchart TD
         VEdge -->|Deployment Isolation| VIgn[".vercelignore (blocks _headers, *.md, tests, bot)"]
     end
 
-    subgraph AppLayer ["2. Multi-Entry Hybrid SSG (54 URLs)"]
+    subgraph AppLayer ["2. Multi-Entry Hybrid SSG (57 URLs)"]
         VEdge --> P1["/ (Main Landing)"]
         VEdge --> P2["8 Hub Pages (/services/, /cases/, /pricing/, /calculator/, /guides/, /faq/, + noindex /dashboard/, /contact/)"]
         VEdge --> P6["2 Sub-Calculators (/calculator/self-employed/, /calculator/vat-22/)"]
-        VEdge --> P3["24 Dedicated Service Pages (/services/<slug>/)"]
-        VEdge --> P4["11 Dedicated Case Pages (/cases/<slug>/)"]
+        VEdge --> P3["25 Dedicated Service Pages (/services/<slug>/)"]
+        VEdge --> P4["13 Dedicated Case Pages (/cases/<slug>/)"]
         VEdge --> P5["5 MoFu/ToFu Guide Pages (/guides/<slug>/) + 3 Utility Pages (/privacy.html, /404.html, /success.html)"]
     end
 
@@ -128,8 +128,8 @@ flowchart TD
 ```text
 index.html (Master Template) & Data Catalogs
    ├── [Deduplicated Hubs] ──────> 7 Standalone Hub Pages (/services/, /cases/, /pricing/, /calculator/, etc.)
-   ├── [build_service_page.py] ──> 24 Dedicated Service Pages (/services/<slug>/)
-   ├── [build_case_page.py] ─────> 11 Dedicated Case Pages (/cases/<slug>/)
+   ├── [build_service_page.py] ──> 25 Dedicated Service Pages (/services/<slug>/)
+   ├── [build_case_page.py] ─────> 13 Dedicated Case Pages (/cases/<slug>/)
    └── [Redirect Stubs] ─────────> Canonical Stubs (/automated-reporting/ -> /services/automated-reporting/)
 ```
 
@@ -199,7 +199,7 @@ index.html (Master Template) & Data Catalogs
 2. **Tier 2 (Multi-Cloud Failover)**: Vercel Serverless Function `/api/fallback-lead` running independently on Vercel Edge infrastructure, guaranteeing zero-loss if Cloudflare suffers an edge outage.
 3. **Tier 3 (Offline / Network Stall Guard)**: Resilient fallback card with 1-click clipboard payload copy and direct Telegram contact link (`@AiAvtopilotbot`) (`RES-02`, `RES-03`).
 4. **Tier 4 (NoScript Accessibility)**: In-page `<noscript>` container with instant Telegram and mailto direct contact buttons.
-5. **Zero Naked Form Endpoints**: Complete elimination of public third-party endpoints and hardcoded emails across all 51 form HTML pages and client bundles.
+5. **Zero Naked Form Endpoints**: Complete elimination of public third-party endpoints and hardcoded emails across all 54 form HTML pages and client bundles.
 
 ---
 
@@ -211,7 +211,7 @@ index.html (Master Template) & Data Catalogs
   ```txt
   Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&_openstat&from&vk_source&gclid&fbclid /
   ```
-- **Machine Discovery**: `/llms.txt` and `/llms-full.txt` indexed via `<link rel="describedby" href="/llms.txt">` (100% route coverage across all 50 indexed endpoints in `sitemap.xml`).
+- **Machine Discovery**: `/llms.txt` and `/llms-full.txt` indexed via `<link rel="describedby" href="/llms.txt">` (100% route coverage across all 53 indexed endpoints in `sitemap.xml`).
 - **No-JS Accessibility & Clickjack Defense**: `<noscript>` block neutralizes `#anti-clickjack` hidden state (`body { display: block !important; }`) and forces `[data-reveal]` visibility (`opacity: 1 !important; transform: none !important;`) without invalid `</meta>` closing elements.
 - **Princeton KDD 2024 GEO Levers**: Content adherence to Aggarwal et al. (KDD 2024) models: verifiable citations (GOST R ISO 9001, 1C:Enterprise exchange standards, 152-FZ, +40.2%), expert architect quotations (`<blockquote cite="...">`, +37.8%), and empirical time-reduction statistics (+34.1%).
 - **Instant Navigation**: Chrome Speculation Rules API prerenders subpages with moderate threshold.
@@ -225,13 +225,13 @@ index.html (Master Template) & Data Catalogs
 - `TechArticle`: Deep case study metadata (headline, datePublished, author).
 
 ### 6.3. Tri-Cluster Silo Architecture & Internal Link Equity
-- **Partitioning (8/8/8)**: 24 services partitioned into Finance & ERP (8), Marketing & Sales (8), Operations & Logistics (8).
-- **Deterministic 9-Link Budget**: Each service renders exactly 9 links in `#other-services` (7 intra-cluster siblings + 2 cross-cluster flagships).
-- **PageRank Sculpting**: Flagships (`automated-reporting`, `ai-agents`, `system-integration`) receive PageRank 0.0315 (+49% over non-flagship baseline 0.0211).
+- **Partitioning (8/9/8)**: 25 services partitioned into Finance & ERP (8), Marketing & Sales (9), Operations & Logistics (8).
+- **Deterministic 9-Link Budget**: Each service renders exactly 9 links in `#other-services` (7 intra-cluster siblings + 2 cross-cluster flagships, using deterministic cyclic slice with cluster flagship preserved when cluster $>8$).
+- **PageRank Sculpting**: Flagships (`automated-reporting`, `ai-agents`, `system-integration`) receive PageRank boost via universal in-links.
 - **Zero Orphan URLs**: `calculator/self-employed/` linked in footer (click depth = 1).
 
 ### 6.4. Cannibalization Prevention & Case Study Specialization
-- Deep domain differentiation across all 11 cases in `compare`, `services`, and `faq`.
+- Deep domain differentiation across all 13 cases in `compare`, `services`, and `faq`.
 - High-overlap pairs ($\ge 0.45$) cut from 54 to 29; max cosine similarity slashed from 0.609 to 0.508.
 
 ### 6.5. High-CTR SERP Snippet Optimization & ru_text_humanizer Standard
@@ -263,7 +263,7 @@ index.html (Master Template) & Data Catalogs
 # Fast In-Process Static, Security & Unit Suites (85 checks, < 1.5s)
 node data/ai-avtopilot/tests/run_all.js --fast
 
-# Responsive Layout & Viewport Matrix (630 checks across 35 pages x 18 devices, ~13s)
+# Responsive Layout & Viewport Matrix (38 pages x 18 devices)
 node data/ai-avtopilot/tests/audit/audit_runner.js
 
 # Browser E2E Suites + Web Vitals (--cwv: 221 checks, ~22s)
@@ -278,9 +278,9 @@ node data/ai-avtopilot/tests/run_all.js
 | Tier | Scope | Checks | Latency | Key Invariants Verified |
 | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1** | In-Memory Unit | 11 | $\le 20\text{ms}$ | ROI formula ($E \times S \times \frac{H}{160} \times 12$), boundary clamps, sanitization, Russian locale formatting. |
-| **Tier 2** | Static & Integration | 83 | $< 1.6\text{s}$ | **SEO (38)**: `sitemap.xml` (50 indexable URLs), trailing slashes, title $\le 580\text{px}$ ($\le 85$c), description $\le 175$c, 1 H1, Schema.org `@graph` (`AggregateOffer`, PNG logos, scoped `WebSite`), DOM FAQ 1:1 across all pages, `<noscript>` restore (`SEO-29`), case FAQ/terminal/bidirectional links (`SEO-30`), `/guides/` & GEO citations (`SEO-31`).<br>**Security (19)**: TG HTML escaping, ID parser, 10 KB clamp, honeypot, frame guard, 51 form pages (`SEC-10`), WCAG AA palette contrast.<br>**SSL/TLS (10)**: Edge TLS 1.2/1.3, HSTS, redirects & zero mixed content.<br>**Resiliency (5)**: 6000ms abort, fallback card, Metrica callback, anti-slop audit.<br>**Invariants (11)**: Favicons (6), Compare Cards equal heights across 36 compare HTML pages (5). |
+| **Tier 2** | Static & Integration | 83 | $< 1.6\text{s}$ | **SEO (38)**: `sitemap.xml` (53 indexable URLs), trailing slashes, title $\le 580\text{px}$ ($\le 85$c), description $\le 175$c, 1 H1, Schema.org `@graph` (`AggregateOffer`, PNG logos, scoped `WebSite`), DOM FAQ 1:1 across all pages, `<noscript>` restore (`SEO-29`), case FAQ/terminal/bidirectional links (`SEO-30`), `/guides/` & GEO citations (`SEO-31`).<br>**Security (19)**: TG HTML escaping, ID parser, 10 KB clamp, honeypot, frame guard, 54 form pages (`SEC-10`), WCAG AA palette contrast.<br>**SSL/TLS (10)**: Edge TLS 1.2/1.3, HSTS, redirects & zero mixed content.<br>**Resiliency (5)**: 6000ms abort, fallback card, Metrica callback, anti-slop audit.<br>**Invariants (11)**: Favicons (6), Compare Cards equal heights across 39 compare HTML pages (5). |
 | **Tier 3** | Browser E2E + CWV | 120–129 | $\sim 20\text{s}$ | **Core E2E**: touch, routing, burger menu, viewports (320px–2560px), WCAG AA contrast, lead delivery, formula reactivity.<br>**Express Modal (7)**: dual pill, dialog open/close, tab switch, 1-click email copy.<br>**Slider & Drag + CWV**: desktop LMB drag-to-scroll, grab cursor, `CLS = 0.000`, `TBT = 0 ms`. |
-| **Tier 4** | Layout Matrix | 630 | $\sim 13\text{s}$ | DOM geometry across 35 pages $\times$ 18 canonical viewport profiles. |
+| **Tier 4** | Layout Matrix | 684 | $\sim 14\text{s}$ | DOM geometry across 38 pages $\times$ 18 canonical viewport profiles. |
 
 ---
 
@@ -299,7 +299,7 @@ node data/ai-avtopilot/tests/run_all.js
 | **6. FAQ** | `section.faq#faq` | Semantic accordion buttons (`aria-expanded`), B2B answers (1C, 152-FZ, SLA, NDA). |
 | **7. Dashboard** | `section.dashboard#dashboard` | Live terminal and agent telemetry. Zero duplicate CTA buttons inside widget. |
 | **8. Contact** | `section.contact#contact` | Canonical 3 fields (`#contact-name`, `#contact-company`, `#contact-email`), 152-FZ checkbox, honeypot `_honey`. |
-| **9. Mesh** | `section.other-services` | **$K_{24}$ Silo Mesh**: 23 sibling service cards strictly below `#contact`. Desktop: 4x2 slider (3 slides). |
+| **9. Mesh** | `section.other-services` | **Tri-Cluster Silo Mesh (9 links)**: 9 sibling service cards strictly below `#contact`. |
 | **10. Footer** | `footer.footer` | B2B contacts, Telegram bot, 24/7 support hours, Schema.org graph. |
 
 ### 9.2. Strict Negative Invariants (23 Rules)
@@ -324,7 +324,7 @@ node data/ai-avtopilot/tests/run_all.js
 19. ❌ **Desktop 3x3 Static Grids & Strict 3-Case Invariant**: Unlinked module blocks must render as 3-column grid (`repeat(3, minmax(0, 1fr))`). Every service page MUST feature exactly 3 applied case cards.
 20. ❌ **Zero Asymmetric Mobile Cards (Equal-Height Invariant)**: In mobile/tablet horizontal swipe containers (`.services__bento`, `.other-services__bento`, `.cases__grid`, `.pricing__grid` under `@media(max-width: 1024px)`), containers must enforce `align-items: stretch !important` and card items (`.scard`, `.case-card`, `.pricing__card`) must have `align-self: stretch !important`, `height: auto !important`, `display: flex !important`, `flex-direction: column !important`. Description/list blocks must have `flex: 1 1 auto !important`, and trailing tags/results/CTAs must have `margin-top: auto !important`. Sibling card descriptions and tag counts must remain balanced to prevent height disparity.
 21. ❌ **Zero Solo Telegram Footers (Canonical Dual-CTA Footer Invariant)**: Every production page (`/`, hubs, `/services/*`, `/cases/*`) must strictly render the canonical dual conversion footer (`.footer__dual-cta` containing both Telegram button and `#open-express-modal` Email express audit trigger, backed by `<dialog id="express-contact-modal">` and modal controller script). Standalone legacy `.footer__tg-cta` is strictly prohibited.
-22. ❌ **Zero Asymmetric Comparison Cards (Equal-Height & Alignment Invariant)**: In the `#compare` before/after block across all 36 compare pages, `.compare__grid` MUST declare `align-items: stretch` (prohibited: `align-items: center`). Both cards (`.compare__card`) MUST specify `height: 100%` and `box-sizing: border-box` on desktop, and `height: auto` on mobile. Central arrow (`.compare__arrow`) MUST declare `align-self: center` and `justify-content: center`. Enforced by `test_compare_card_invariants.js` and E2E suites `R1.7` / `E2E-7`.
+22. ❌ **Zero Asymmetric Comparison Cards (Equal-Height & Alignment Invariant)**: In the `#compare` before/after block across all 39 compare pages, `.compare__grid` MUST declare `align-items: stretch` (prohibited: `align-items: center`). Both cards (`.compare__card`) MUST specify `height: 100%` and `box-sizing: border-box` on desktop, and `height: auto` on mobile. Central arrow (`.compare__arrow`) MUST declare `align-self: center` and `justify-content: center`. Enforced by `test_compare_card_invariants.js` and E2E suites `R1.7` / `E2E-7`.
 23. ❌ **Zero Negative Scroll Clipping on Touchbar Dots (Mobile Touchbar Invariant)**: On mobile/tablet carousels (`@media(max-width: 1024px)`), `.services-dots, .other-services-dots, .pricing-dots, .carousel-dots` must strictly declare `justify-content: flex-start; scroll-behavior: smooth;`. Enforced by `test_slider_and_drag.js`.
 24. ❌ **Zero Non-JS Anti-Clickjacking Blackout**: Every HTML page carrying `<style id="anti-clickjack">body{display:none !important;}</style>` MUST immediately follow it with `<noscript><style>#anti-clickjack{display:none !important;}body{display:block !important;}[data-reveal]{opacity:1 !important;transform:none !important;visibility:visible !important;}</style></noscript>`. Enforced by `SEO-29`.
 25. ❌ **Zero Typewriter Cursor Pipe Pollution in DOM H1**: `<span class="hero__cursor" aria-hidden="true"></span>` must contain empty DOM text; the pipe glyph (`|`) renders solely via CSS `.hero__cursor::before{content:"|"}` so crawlers never index `|` inside `<h1>`.
@@ -341,9 +341,9 @@ node data/ai-avtopilot/tests/run_all.js
 - **Structured Data**: `TechArticle` metadata, `BreadcrumbList` (3 levels), and `FAQPage` matching accordion 1:1.
 - **Declarative Source**: `data/cases_data.json` and `data/cases_semantics.json`.
 
-### 10.2. Internal Linking Mesh Invariant ($K_{24}$ & $K_{11}$)
-- **Service Silo Mesh ($K_{24}$)**: Tri-cluster 8/8/8 silo links per service page in `#other-services` (0 self-links, 0 redirect hops), plus both `/calculator/self-employed/` and `/calculator/vat-22/` in `.footer__links` across `/` and all active pages (0 footer links to `noindex` `/dashboard/` or `/contact/`).
-- **Case Silo Mesh ($K_{11}$)**: Every case page cross-links to all 10 sibling cases in `#cases` (110 total directed links, 0 self-links).
+### 10.2. Internal Linking Mesh Invariant ($K_{25}$ & $K_{13}$)
+- **Service Silo Mesh (8/9/8)**: 9 Silo sibling links per service page in `#other-services` (0 self-links, 0 redirect hops), plus both `/calculator/self-employed/` and `/calculator/vat-22/` in `.footer__links` across `/` and all active pages (0 footer links to `noindex` `/dashboard/` or `/contact/`).
+- **Case Silo Mesh ($K_{13} \to 3$ deterministic cards)**: Every case page links to 3 deterministic sibling cases in `#cases` below `#contact` alongside bidirectional links to its parent and related services (0 self-links).
 
 ---
 
@@ -367,7 +367,7 @@ python data/ai-avtopilot/scripts/sync_docs.py --check
 python data/ai-avtopilot/scripts/seo/generate_sitemap.py --check
 
 # 4. Run full verification suite:
-node data/ai-avtopilot/tests/run_all.js --fast       # 85 fast checks (< 1s)
-node data/ai-avtopilot/tests/audit/audit_runner.js # 630 layout checks (~13s)
+node data/ai-avtopilot/tests/run_all.js --fast       # 94 fast checks (~12s)
+node data/ai-avtopilot/tests/audit/audit_runner.js # 684 layout checks (~14s)
 node data/ai-avtopilot/tests/run_all.js --cwv        # Browser E2E + CWV checks (~22s)
 ```

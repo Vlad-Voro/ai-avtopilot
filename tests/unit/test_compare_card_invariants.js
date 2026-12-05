@@ -62,12 +62,12 @@ function runCompareCardInvariantsSuite() {
     }
   }
 
-  check(`All compare pages found (expected 36, got ${compareEntries.length})`, () => {
-    assert.strictEqual(compareEntries.length, 36);
+  check(`All compare pages found (expected 39, got ${compareEntries.length})`, () => {
+    assert.strictEqual(compareEntries.length, 39);
   });
 
-  check('All 36 compare pages declare .compare__grid with align-items:stretch', () => {
-    assert.strictEqual(compareEntries.length, 36);
+  check('All 39 compare pages declare .compare__grid with align-items:stretch', () => {
+    assert.strictEqual(compareEntries.length, 39);
     for (const { rel, effectiveContent } of compareEntries) {
       assert(
         /\.compare__grid\s*\{[^}]*align-items:\s*stretch/.test(effectiveContent),
@@ -76,7 +76,7 @@ function runCompareCardInvariantsSuite() {
     }
   });
 
-  check('All 36 compare pages declare .compare__card with height:100%', () => {
+  check('All 39 compare pages declare .compare__card with height:100%', () => {
     for (const { rel, effectiveContent } of compareEntries) {
       assert(
         /\.compare__card\s*\{[^}]*height:\s*100%/.test(effectiveContent),
@@ -85,7 +85,7 @@ function runCompareCardInvariantsSuite() {
     }
   });
 
-  check('All 36 compare pages declare .compare__arrow with align-self:center', () => {
+  check('All 39 compare pages declare .compare__arrow with align-self:center', () => {
     for (const { rel, effectiveContent } of compareEntries) {
       assert(
         /\.compare__arrow\s*\{[^}]*align-self:\s*center/.test(effectiveContent),
@@ -94,7 +94,7 @@ function runCompareCardInvariantsSuite() {
     }
   });
 
-  check('All 36 compare pages declare mobile .compare__card with height:auto', () => {
+  check('All 39 compare pages declare mobile .compare__card with height:auto', () => {
     for (const { rel, effectiveContent } of compareEntries) {
       assert(
         /\.compare__card\s*\{[^}]*height:\s*auto/.test(effectiveContent),

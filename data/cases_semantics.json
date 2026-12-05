@@ -78,5 +78,49 @@
       "Telegram API"
     ],
     "pivot_status": "APPROVED"
+  },
+  "ai-site-optimization-ecommerce": {
+    "primary_query": "оптимизация сайта под ии",
+    "monthly_volume_ru": null,
+    "lsi_keywords": [
+      "коммерческого",
+      "бизнес",
+      "seo",
+      "подрядчик",
+      "geo оптимизация каталога",
+      "llms.txt для интернет магазина"
+    ],
+    "pain_symptom": "карточки B2C-магазина на 14 500 SKU рендерились в JS без llms-full.txt и Product Schema.org, из-за чего нейросети не видели цены и наличие",
+    "industry": "Коммерческий B2C интернет-магазин",
+    "scale": "14 500 SKU, 12 складов",
+    "erp_stack": [
+      "1С:УТ 11",
+      "Product Schema @graph",
+      "llms-full.txt",
+      "OAI-SearchBot"
+    ],
+    "pivot_status": "APPROVED"
+  },
+  "ai-site-optimization-contractor": {
+    "primary_query": "оптимизация сайта под ии",
+    "monthly_volume_ru": null,
+    "lsi_keywords": [
+      "подрядчик",
+      "коммерческого",
+      "бизнес",
+      "seo",
+      "продвижение сайта услуг в ии",
+      "geo оптимизация"
+    ],
+    "pain_symptom": "сметы и расценки подрядчика хранились в PDF без FAQPage и фактоидных таблиц, поэтому бизнес не попадал в ответы Алисы и ChatGPT",
+    "industry": "Инженерно-строительный подрядчик (B2C и коммерческие объекты)",
+    "scale": "3 региона обслуживания",
+    "erp_stack": [
+      "Битрикс24",
+      "Service & LocalBusiness @graph",
+      "llms.txt",
+      "Яндекс Метрика"
+    ],
+    "pivot_status": "APPROVED"
   }
 }

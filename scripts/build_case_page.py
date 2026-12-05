@@ -38,6 +38,8 @@ SLUG_TO_CARD_CLASS = {
     "claims-dispute-automation": "case-card--claims",
     "reviews-reputation-automation": "case-card--reviews",
     "auto-dealer-parts-automation": "case-card--dealer",
+    "ai-site-optimization-ecommerce": "case-card--geo-ecom",
+    "ai-site-optimization-contractor": "case-card--geo-contractor",
 }
 
 
@@ -383,6 +385,14 @@ def build_case_page(case_key: str) -> str:
                 "auto-dealer-parts-automation": (
                     "ai-agents-wb-ozon-vs-retail",
                     "Автоматизация маркетплейсов WB/Ozon vs оффлайн-ритейл в 1С:УТ",
+                ),
+                "ai-site-optimization-ecommerce": (
+                    "roi-ai-automation-formula",
+                    "Формула расчёта ROI автоматизации и экономический эффект (80%)",
+                ),
+                "ai-site-optimization-contractor": (
+                    "roi-ai-automation-formula",
+                    "Формула расчёта ROI автоматизации и экономический эффект (80%)",
                 ),
             }
             old_note = svc_header.find("p", class_="case-service-note")

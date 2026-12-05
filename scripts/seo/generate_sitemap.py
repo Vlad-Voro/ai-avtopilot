@@ -230,8 +230,26 @@ URL_SPEC = [
         "priority": "0.9",
     },
     {
+        "url": "https://ai-avtopilot.ru/cases/ai-site-optimization-ecommerce/",
+        "file": "cases/ai-site-optimization-ecommerce/index.html",
+        "changefreq": "weekly",
+        "priority": "0.9",
+    },
+    {
+        "url": "https://ai-avtopilot.ru/cases/ai-site-optimization-contractor/",
+        "file": "cases/ai-site-optimization-contractor/index.html",
+        "changefreq": "weekly",
+        "priority": "0.9",
+    },
+    {
         "url": "https://ai-avtopilot.ru/services/avito-automation/",
         "file": "services/avito-automation/index.html",
+        "changefreq": "weekly",
+        "priority": "0.9",
+    },
+    {
+        "url": "https://ai-avtopilot.ru/services/ai-site-optimization/",
+        "file": "services/ai-site-optimization/index.html",
         "changefreq": "weekly",
         "priority": "0.9",
     },
