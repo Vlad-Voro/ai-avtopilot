@@ -258,7 +258,7 @@
     "slug": "knowledge-base-rag",
     "title": "Корпоративная AI-база знаний",
     "url": "/services/knowledge-base-rag/",
-    "icon": "📑",
+    "icon": "📚",
     "desc": "Умный поиск по регламентам, инструкциям и базам 1С. Отвечает сотруднику за 2 секунды с точной ссылкой на документ по 152-ФЗ.",
     "tags": [
       "RAG-поиск",
@@ -275,7 +275,7 @@
     "slug": "b2b-outbound",
     "title": "AI SDR и B2B-аутрич",
     "url": "/services/b2b-outbound/",
-    "icon": "🎯",
+    "icon": "🚀",
     "desc": "Находит ЛПР, отправляет персональные письма в Email и Telegram, отбирает тёплых лидов и передаёт готовые встречи в CRM.",
     "tags": [
       "AI SDR",
@@ -292,7 +292,7 @@
     "slug": "customer-retention",
     "title": "Retention и реактивация",
     "url": "/services/customer-retention/",
-    "icon": "🔄",
+    "icon": "🧲",
     "desc": "RFM-анализ в 1С находит клиентов на грани оттока за 30 дней и возвращает «спящую» базу точными напоминаниями.",
     "tags": [
       "1С:ERP",
@@ -377,7 +377,7 @@
     "slug": "avito-automation",
     "title": "Боты для Авито",
     "url": "/services/avito-automation/",
-    "icon": "🤖",
+    "icon": "🏷️",
     "desc": "Умный бот для Авито: отвечает за 30 секунд по официальному API, берёт остатки из 1С и передаёт лиды в CRM без блокировок.",
     "tags": [
       "Авито API",

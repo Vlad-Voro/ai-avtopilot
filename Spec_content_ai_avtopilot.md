@@ -4,7 +4,7 @@
 > **Status**: Production Deployed | **Target**: [ai-avtopilot.ru](https://ai-avtopilot.ru/) | **Geo**: Russian Federation (Nationwide B2B)  
 > **Inventory**: 57 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Sub-Calculators, 25 Services, 13 Cases, 5 MoFu/ToFu Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
 > **Search Targets**: Yandex (Web + «Нейро»), Google RU (AI Overviews), Perplexity, Klerk.ru, Infostart.ru  
-> **Verification**: **85 / 85 `--fast` PASS** + **--cwv PASS** (Waves 4–11 P0/P1 complete) | **AI Slop**: **0 Markers** across all 57 URLs
+> **Verification**: **95 / 95 `--fast` PASS** + **217 E2E / 13 of 14 `--cwv`** (Waves 4–12 P0/P1 complete) | **AI Slop**: **0 Markers** across all 57 URLs
 ---
 
 ## 1. Demand Capture Topology & Architecture
@@ -33,7 +33,7 @@ flowchart TD
         Arch --> Writer["Agent 2: 1C & Ops Writer"]
         Writer --> Critic["Agent 3: Adversarial Reviewer"]
         Critic --> Humanizer["Agent 4: ru_text_humanizer (0/64)"]
-        Humanizer --> Gate["Deterministic Verification Gate (179 tests)"]
+        Humanizer --> Gate["Deterministic Verification Gate (217 tests)"]
     end
 
     subgraph Conversion ["4. Conversion & Edge"]
@@ -144,7 +144,7 @@ sequenceDiagram
     A3-->>A2: Reject / Revision (Max 2 cycles on math/factual errors)
     A3->>A4: Approved Technical Specification
     A4->>Gate: De-slopped Copy (0/64 patterns, preserved Wordstat queries)
-    Gate->>Gate: Execute 155 Pyramid Tests + Schema.org + Trailing Slash
+    Gate->>Gate: Execute 217 Pyramid Tests + Schema.org + Trailing Slash
 ```
 
 ### 2.1. Mandatory Critic Checklist (Agent 3 Invariants)
@@ -169,12 +169,12 @@ sequenceDiagram
 ## 3. Production Status & Execution Roadmap
 
 ### 3.1. Completed Milestones (Current Baseline)
-- ✅ **Core Infrastructure & Design System**: Split critical/non-critical CSS (`critical.min.css` ~23.8 KB inlined in `<style id="app-styles">` + async `/assets/css/below.min.css?v=24199194`, unified `styles.min.css`) and deferred `/assets/index-Bx30wa4i.js?v=e63c15b0` across all subpages including `/guides/*`, `/calculator/*`, and `/privacy.html`, local *Inter* WOFF2 subsetting (critical path without `Inter-400-5`/`Outfit`/`JetBrains Mono`), WCAG AA contrast, responsive down to 320px (`<= 19`c single-line hero phrases), zero external Google Fonts in CSP.
+- ✅ **Core Infrastructure & Design System**: Split critical/non-critical CSS (`critical.min.css` ~23.8 KB inlined in `<style id="app-styles">` + async `/assets/css/below.min.css?v=d1fd1811`, unified `styles.min.css`) and deferred `/assets/index-Bx30wa4i.js?v=e2c80d3e` across all subpages including `/guides/*`, `/calculator/*`, and `/privacy.html`, local *Inter* WOFF2 subsetting (critical path without `Inter-400-5`/`Outfit`/`JetBrains Mono`), WCAG AA contrast, responsive down to 320px (`<= 19`c single-line hero phrases), zero external Google Fonts or dead `api.web3forms.com` in CSP.
 - ✅ **Standalone Hubs & De-duplication (`D-02`, Waves 4–11)**: Replaced cloned hubs with standalone external-CSS hubs (<70 KB) with DOM `.breadcrumbs`, `noindex, follow` + `robots.txt` `Disallow` on `/dashboard/` & `/contact/`, added `/calculator/vat-22/` with site-wide footer PageRank links, deduplicated `<main>` hubs & `<=580px` SERP titles (`53` canonical URLs in `sitemap.xml` with noise-filtered `<lastmod>`), and unified 3-card static grids in `#cases`.
 - ✅ **Semantic Interactive Patterns (`D-08`)**: Replaced multi-line 40-word `<a>` card wrappers and 132 inline `onclick`s with clean short heading links + CSS `::after` overlay; bidirectional `Service ↔ Case` linking across 75 service case cards and 13 case pages; Case DOM FAQ parity (`.faq__grid`) and static terminal guard (`data-static-terminal="true"`).
 - ✅ **Schema.org & Truth-Table Consistency (`D-06`, `D-11`)**: Removed `Offer price:"0"` and `icon.svg` logos (`apple-touch-icon.png`), stripped inherited `WebSite`/`hasOfferCatalog` on secondary pages, synchronized VAT 22% (425-ФЗ) and unified `fintech` KPI metrics and `llms*.txt`.
 - ✅ **Content Hub & GEO Citations (`D-10`, `D-12`)**: Differentiated overlapping commercial pages and launched `/guides/` hub + 5 MoFu/ToFu guides with `<blockquote cite="...">` primary citations and brand disambiguation `АвтоПилот (ai-avtopilot.ru)`.
-- ✅ **Verification Suite**: `--fast` passing (incl. `SEO-30`, `SEO-31`, `SEC-10` across 54 form pages), `--cwv` PASS, layout verification PASS (`audit_runner`).
+- ✅ **Verification Suite**: `--fast` (`95/95` incl. `SEO-30..32`, `SEC-10`, `privacy.html`), E2E (`217/217`), `--cwv` (`13/14`; Mobile 4x CPU TBT tracked), layout verification (`audit_runner`, `55 x 18 = 990`).
 
 ### 3.2. Future Expansion Roadmap
 - **Sprint 4 (Combinatorial Matrix & Long-Tail Registry)**:

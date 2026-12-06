@@ -145,8 +145,8 @@ def sync_architecture_doc(inventory: dict, today_str: str) -> bool:
 
     # 2. Update verification matrix in header (preserve multi-tier format)
     content = re.sub(
-        r"(\*\*Verification Matrix\*\*:\s*)\*\*85 / 85 `--fast` PASS\*\*[^\n]*",
-        r"\g<1>**85 / 85 `--fast` PASS** + **--cwv PASS** + **20 / 20 `audit_runner --quick` PASS** + **630 Layout Matrix**",
+        r"(\*\*Verification Matrix\*\*:\s*)\*\*\d+ / \d+ `--fast` PASS\*\*[^\n]*",
+        r"\g<1>**95 / 95 `--fast` PASS** + **217/217 E2E (`13/14 --cwv`)** + **20 / 20 `audit_runner --quick` PASS** + **990 Layout Matrix**",
         content,
         count=1,
     )
@@ -180,8 +180,8 @@ def sync_content_strategy_doc(inventory: dict, today_str: str) -> bool:
 
     # 1. Verification line URL count and tests count (preserve multi-tier matrix)
     content = re.sub(
-        r"(\*\*Verification\*\*:\s*)\*\*85 / 85 `--fast` PASS\*\*[^\n|]*",
-        r"\g<1>**85 / 85 `--fast` PASS** + **--cwv PASS** (Waves 4–11 P0/P1 complete) ",
+        r"(\*\*Verification\*\*:\s*)\*\*\d+ / \d+ `--fast` PASS\*\*[^\n|]*",
+        r"\g<1>**95 / 95 `--fast` PASS** + **217 E2E / 13 of 14 `--cwv`** (Waves 4–12 P0/P1 complete) ",
         content,
         count=1,
     )
@@ -226,8 +226,8 @@ def sync_content_strategy_doc(inventory: dict, today_str: str) -> bool:
 
     # 6. Sequence diagram test count
     content = re.sub(
-        r"(Gate->>Gate:\s*Schema\.org,\s*Canonical,\s*Trailing Slash,\s*)\d+(\s*E2E tests)",
-        r"\g<1>153\g<2>",
+        r"(Gate->>Gate:\s*Execute\s*)\d+(\s*Pyramid Tests)",
+        r"\g<1>217\g<2>",
         content,
         count=1,
     )

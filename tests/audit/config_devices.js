@@ -217,7 +217,7 @@ const _RAW_PAGES = [
   { slug: 'faq', name: 'Хаб: FAQ', category: 'hub', hasBreadcrumbs: true, hasFaq: true },
   { slug: 'contact', name: 'Хаб: Контакты', category: 'hub', hasBreadcrumbs: true, hasFaq: false, noindex: true },
 
-  // Services (24) & Calculator Tools (2)
+  // Services (25) & Calculator Tools (2)
   { slug: 'services/automated-reporting', name: 'Услуга: Автоотчетность', category: 'service', hasBreadcrumbs: true },
   { slug: 'services/ai-analytics', name: 'Услуга: ИИ-аналитика', category: 'service', hasBreadcrumbs: true },
   { slug: 'services/system-integration', name: 'Услуга: Интеграция 1C/SAP', category: 'service', hasBreadcrumbs: true },
@@ -267,16 +267,19 @@ const _RAW_PAGES = [
   { slug: 'guides/152-fz-on-premise-llm', name: 'Гайд: 152-ФЗ On-Premise', category: 'guide', hasBreadcrumbs: true },
   { slug: 'guides/diadoc-sbis-ai-ocr', name: 'Гайд: Диадок СБИС OCR', category: 'guide', hasBreadcrumbs: true },
   { slug: 'guides/roi-ai-automation-formula', name: 'Гайд: Формула ROI', category: 'guide', hasBreadcrumbs: true },
-  { slug: 'guides/ai-agents-wb-ozon-vs-retail', name: 'Гайд: WB/Ozon vs ритейл', category: 'guide', hasBreadcrumbs: true }
+  { slug: 'guides/ai-agents-wb-ozon-vs-retail', name: 'Гайд: WB/Ozon vs ритейл', category: 'guide', hasBreadcrumbs: true },
+
+  // Legal (1)
+  { slug: 'privacy.html', path: '/privacy.html', file: 'privacy.html', name: 'Политика конфиденциальности (152-ФЗ)', category: 'legal', hasBreadcrumbs: false }
 ];
 
 const ALL_PAGES = _RAW_PAGES.map(p => {
-  const pagePath = p.slug ? `/${p.slug}/` : '/';
+  const pagePath = p.path || (p.slug ? `/${p.slug}/` : '/');
   return {
     ...p,
     path: pagePath,
-    file: p.slug ? `${p.slug}/index.html` : 'index.html',
-    url: `https://ai-avtopilot.ru${pagePath}`
+    file: p.file || (p.slug ? `${p.slug}/index.html` : 'index.html'),
+    url: p.url || `https://ai-avtopilot.ru${pagePath}`
   };
 });
 

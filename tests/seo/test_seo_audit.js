@@ -267,7 +267,11 @@ function runSeoSuite() {
       const types = data['@graph'].map(item => item['@type']);
       const orgCount = types.filter(t => t === 'Organization').length;
       assert.strictEqual(orgCount, 1, `Expected 1 Organization in ${p.file}, got ${orgCount}`);
-      assert.ok(types.includes('ProfessionalService'), `Missing ProfessionalService in ${p.file}`);
+      if (p.category === 'legal') {
+        assert.ok(types.includes('WebPage'), `Missing WebPage in ${p.file}`);
+      } else {
+        assert.ok(types.includes('ProfessionalService'), `Missing ProfessionalService in ${p.file}`);
+      }
       if (p.category === 'home') {
         assert.ok(types.includes('WebSite'), `Missing WebSite in ${p.file}`);
         assert.ok(types.includes('FAQPage'), `Missing FAQPage in ${p.file}`);
@@ -360,7 +364,7 @@ function runSeoSuite() {
   });
 
   runCheck('SEO-14', 'Lead form includes required 152-FZ consent checkbox and link to privacy policy', () => {
-    PAGES.forEach(p => {
+    PAGES.filter(p => p.category !== 'legal').forEach(p => {
       const html = readCached(p.file);
       assert.ok(html.includes('name="consent"'), `Missing consent input in ${p.file}`);
       assert.ok(html.includes('href="/privacy.html"'), `Missing privacy link in ${p.file}`);
@@ -370,7 +374,7 @@ function runSeoSuite() {
   console.log('\n▶ [Category 6] Advanced GEO, PageRank Mesh & Commercial Trust');
 
   runCheck('SEO-15', 'DNS prefetch tags for external endpoints (Metrika, Worker) present across all pages', () => {
-    PAGES.forEach(p => {
+    PAGES.filter(p => p.category !== 'legal').forEach(p => {
       const html = readCached(p.file);
       assert.ok(html.includes('rel="dns-prefetch"') && html.includes('https://mc.yandex.ru'), `Missing dns-prefetch for Metrika in ${p.file}`);
       assert.ok(html.includes('rel="dns-prefetch"') && html.includes('ai-avtopilot-bot.mr-vladimir-voronin.workers.dev'), `Missing dns-prefetch for Worker in ${p.file}`);
@@ -378,7 +382,7 @@ function runSeoSuite() {
   });
 
   runCheck('SEO-16', 'Schema.org JSON-LD contains knowsAbout expertise taxonomy and B2B terms in @graph', () => {
-    PAGES.forEach(p => {
+    PAGES.filter(p => p.category !== 'legal').forEach(p => {
       const parsed = getJsonLd(p.file);
       assert.ok(parsed, `Missing JSON-LD in ${p.file}`);
       const org = parsed.data['@graph'].find(item => item['@type'] === 'Organization');
@@ -415,6 +419,7 @@ function runSeoSuite() {
         assert.ok(altValue.length > 0, `Empty alt attribute detected in ${p.file}`);
       }
 
+      if (p.category === 'legal') return;
       const parsed = getJsonLd(p.file);
       assert.ok(parsed, `Missing JSON-LD in ${p.file}`);
       const service = parsed.data['@graph'].find(item => item['@type'] === 'ProfessionalService');
@@ -451,7 +456,7 @@ function runSeoSuite() {
   });
 
   runCheck('SEO-23', 'llms.txt v2 discovery link (rel="describedby") declared in head of all pages', () => {
-    PAGES.forEach(p => {
+    PAGES.filter(p => p.category !== 'legal').forEach(p => {
       const html = readCached(p.file);
       assert.ok(
         html.includes('rel="describedby"') && html.includes('href="/llms.txt"'),
@@ -693,6 +698,24 @@ function runSeoSuite() {
     guidePages.forEach(p => {
       assert.ok(hubHtml.includes(`href="/${p.slug}/"`), `Guides hub missing card link to /${p.slug}/`);
     });
+  });
+
+  runCheck('SEO-32', 'All service icons in data/services_catalog.json and index.html #services are unique', () => {
+    const catalog = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data/services_catalog.json'), 'utf8'));
+    const seenCatalog = new Map();
+    catalog.forEach(item => {
+      assert.ok(item.icon && item.icon.trim().length > 0, `Missing icon for ${item.slug}`);
+      assert.ok(!seenCatalog.has(item.icon), `Duplicate icon '${item.icon}' in services_catalog.json: ${seenCatalog.get(item.icon)} and ${item.slug}`);
+      seenCatalog.set(item.icon, item.slug);
+    });
+    const indexHtml = readCached('index.html');
+    const servicesStart = indexHtml.indexOf('id="services"');
+    assert.ok(servicesStart !== -1, 'Missing #services section in index.html');
+    const servicesEnd = indexHtml.indexOf('</section>', servicesStart);
+    const servicesHtml = indexHtml.slice(servicesStart, servicesEnd);
+    const cardIcons = [...servicesHtml.matchAll(/<div class="scard__icon">([^<]+)<\/div>/g)].map(m => m[1].trim());
+    assert.ok(cardIcons.length >= 20, `Expected >=20 service card icons on index.html, found ${cardIcons.length}`);
+    assert.strictEqual(new Set(cardIcons).size, cardIcons.length, `Duplicate scard__icon emoji on index.html: [${cardIcons.join(', ')}]`);
   });
 
   runCheck('SEO-19', 'Full SEO verification suite completes in under 500ms', () => {

@@ -1,10 +1,10 @@
 # Architectural Specification & Production Blueprint: ai-avtopilot.ru (Spec_ai_avtopilot.md)
 
 > **Standard**: ASD-STE100 (Simplified Technical English)  
-> **Status**: Production Hardened | **Updated**: 2026-12-05  
+> **Status**: Production Hardened | **Updated**: 2026-12-06  
 > **Live URL**: [https://ai-avtopilot.ru/](https://ai-avtopilot.ru/) | **Repo**: `Vlad-Voro/ai-avtopilot` (`main` - Private)  
 > **Local Root**: `d:\AI\data\ai-avtopilot` | **Inventory**: 57 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Calculators `/calculator/self-employed/` & `/calculator/vat-22/`, 25 Services, 13 Cases, 5 Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
-> **Verification Matrix**: **85 / 85 `--fast` PASS** + **--cwv PASS** + **20 / 20 `audit_runner --quick` PASS** + **630 Layout Matrix**
+> **Verification Matrix**: **95 / 95 `--fast` PASS** + **217/217 E2E (`13/14 --cwv`)** + **20 / 20 `audit_runner --quick` PASS** + **990 Layout Matrix**
 
 ---
 
@@ -260,16 +260,16 @@ index.html (Master Template) & Data Catalogs
 ## 8. Verification Matrix: Automated Multi-Tier Checks
 
 ```powershell
-# Fast In-Process Static, Security & Unit Suites (85 checks, < 1.5s)
+# Fast In-Process Static, Security & Unit Suites (95 checks, < 1.5s)
 node data/ai-avtopilot/tests/run_all.js --fast
 
-# Responsive Layout & Viewport Matrix (38 pages x 18 devices)
+# Responsive Layout & Viewport Matrix (55 pages x 18 devices = 990 checks)
 node data/ai-avtopilot/tests/audit/audit_runner.js
 
-# Browser E2E Suites + Web Vitals (--cwv: 221 checks, ~22s)
+# Browser E2E Suites + Web Vitals (--cwv: 231 checks, ~39s; Mobile TBT tracked)
 node data/ai-avtopilot/tests/run_all.js --cwv
 
-# Full Test Pyramid Execution (212 checks without --cwv, ~20s)
+# Full Test Pyramid Execution (217 checks without --cwv, ~20s)
 node data/ai-avtopilot/tests/run_all.js
 ```
 
@@ -278,9 +278,9 @@ node data/ai-avtopilot/tests/run_all.js
 | Tier | Scope | Checks | Latency | Key Invariants Verified |
 | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1** | In-Memory Unit | 11 | $\le 20\text{ms}$ | ROI formula ($E \times S \times \frac{H}{160} \times 12$), boundary clamps, sanitization, Russian locale formatting. |
-| **Tier 2** | Static & Integration | 83 | $< 1.6\text{s}$ | **SEO (38)**: `sitemap.xml` (53 indexable URLs), trailing slashes, title $\le 580\text{px}$ ($\le 85$c), description $\le 175$c, 1 H1, Schema.org `@graph` (`AggregateOffer`, PNG logos, scoped `WebSite`), DOM FAQ 1:1 across all pages, `<noscript>` restore (`SEO-29`), case FAQ/terminal/bidirectional links (`SEO-30`), `/guides/` & GEO citations (`SEO-31`).<br>**Security (19)**: TG HTML escaping, ID parser, 10 KB clamp, honeypot, frame guard, 54 form pages (`SEC-10`), WCAG AA palette contrast.<br>**SSL/TLS (10)**: Edge TLS 1.2/1.3, HSTS, redirects & zero mixed content.<br>**Resiliency (5)**: 6000ms abort, fallback card, Metrica callback, anti-slop audit.<br>**Invariants (11)**: Favicons (6), Compare Cards equal heights across 39 compare HTML pages (5). |
-| **Tier 3** | Browser E2E + CWV | 120–129 | $\sim 20\text{s}$ | **Core E2E**: touch, routing, burger menu, viewports (320px–2560px), WCAG AA contrast, lead delivery, formula reactivity.<br>**Express Modal (7)**: dual pill, dialog open/close, tab switch, 1-click email copy.<br>**Slider & Drag + CWV**: desktop LMB drag-to-scroll, grab cursor, `CLS = 0.000`, `TBT = 0 ms`. |
-| **Tier 4** | Layout Matrix | 684 | $\sim 14\text{s}$ | DOM geometry across 38 pages $\times$ 18 canonical viewport profiles. |
+| **Tier 2** | Static & Integration | 84 | $< 1.6\text{s}$ | **SEO (39)**: `sitemap.xml` (53 indexable URLs), trailing slashes, title $\le 580\text{px}$ ($\le 85$c), description $\le 175$c, 1 H1, Schema.org `@graph` (`AggregateOffer`, PNG logos, scoped `WebSite`), DOM FAQ 1:1 across all pages, `<noscript>` restore (`SEO-29`), case FAQ/terminal/bidirectional links (`SEO-30`), `/guides/` & GEO citations (`SEO-31`), unique service icons (`SEO-32`), `privacy.html` in matrix.<br>**Security (19)**: TG HTML escaping, ID parser, 10 KB clamp, honeypot, frame guard, 54 form pages (`SEC-10`), WCAG AA palette contrast.<br>**SSL/TLS (1)**: Local mixed-content audit (`SSL-10`; remote checks gated behind `--live`).<br>**Resiliency (5)**: 6000ms abort, fallback card, Metrica callback, anti-slop audit.<br>**Invariants (11)**: Favicons (6), Compare Cards equal heights across 39 compare HTML pages (5), Critical Path (9). |
+| **Tier 3** | Browser E2E + CWV | 122–136 | $\sim 26\text{s}$ | **Core E2E**: touch, routing, burger menu, viewports (320px–2560px), WCAG AA contrast, lead delivery, formula reactivity.<br>**Express Modal (7)**: dual pill, dialog open/close, tab switch, 1-click email copy.<br>**Slider & Drag + CWV**: desktop LMB drag-to-scroll, grab cursor, Desktop `CLS = 0`, `FCP = 292 ms`, `TBT = 0 ms` (Mobile 4x CPU TBT tracked). |
+| **Tier 4** | Layout Matrix | 990 | $\sim 20\text{s}$ | DOM geometry across 55 pages $\times$ 18 canonical viewport profiles. |
 
 ---
 
