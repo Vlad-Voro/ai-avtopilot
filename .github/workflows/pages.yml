@@ -37,7 +37,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node.js
@@ -54,6 +54,7 @@ jobs:
           node tests/resiliency/test_resiliency_jtbd.js
           node tests/unit/test_favicon_invariants.js
           node tests/unit/test_compare_card_invariants.js
+          node tests/unit/test_critical_path_invariants.js
 
       - name: Assemble whitelisted _site directory
         run: |
@@ -77,6 +78,9 @@ jobs:
             dashboard faq guides pricing services; do
             cp -R "$d" "_site/$d"
           done
+
+          # Exclude build-only inline CSS source from deployed _site artifact
+          rm -f _site/assets/css/critical.min.css
 
           # Enable dotfiles (e.g. .well-known/security.txt) inside _site only
           touch _site/.nojekyll

@@ -248,7 +248,11 @@ function runSeoSuite() {
   runCheck('SEO-09', 'OpenGraph and Twitter Card tags present with valid absolute image URLs', () => {
     PAGES.forEach(p => {
       const html = readCached(p.file);
-      assert.ok(html.includes('property="og:type"') && html.includes('website'), `Missing og:type in ${p.file}`);
+      const expectedOgType = (p.category === 'case' || p.category === 'guide') ? 'article' : 'website';
+      const hasOgType =
+        new RegExp(`<meta[^>]+property="og:type"[^>]+content="${expectedOgType}"`, 'i').test(html) ||
+        new RegExp(`<meta[^>]+content="${expectedOgType}"[^>]+property="og:type"`, 'i').test(html);
+      assert.ok(hasOgType, `Expected og:type="${expectedOgType}" in ${p.file}`);
       assert.ok(html.includes(`content="${p.url}"`), `Missing og:url in ${p.file}`);
       assert.ok(html.includes('content="https://ai-avtopilot.ru/og-image.png"'), `Missing og:image in ${p.file}`);
       assert.ok(html.includes('name="twitter:card"') && html.includes('summary_large_image'), `Missing twitter:card in ${p.file}`);

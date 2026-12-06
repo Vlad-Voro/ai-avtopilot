@@ -120,6 +120,7 @@ if json_ld and json_ld.string:
                 "name": "АвтоПилот: Предиктивная ИИ-аналитика 1С",
                 "provider": {"@id": "https://ai-avtopilot.ru/#organization"},
                 "description": "Подключите предиктивную аналитику в 1С: предотвращение кассовых разрывов за 14 дней, расчет неснижаемого остатка и контроль цен. Запустите пилот за 7 дней.",
+                "areaServed": {"@type": "Country", "name": "Россия"},
                 "offers": {
                     "@type": "AggregateOffer",
                     "lowPrice": "50000",
@@ -127,6 +128,12 @@ if json_ld and json_ld.string:
                     "priceCurrency": "RUB",
                     "offerCount": 3,
                     "name": "Внедрение предиктивной ИИ-аналитики 1С",
+                    "priceSpecification": {
+                        "@type": "PriceSpecification",
+                        "minPrice": "50000",
+                        "maxPrice": "400000",
+                        "priceCurrency": "RUB",
+                    },
                 },
             }
         )
@@ -469,7 +476,7 @@ if services_sec:
         svc_header.append(
             BeautifulSoup(
                 '<p class="case-service-note">Методика расчёта эффекта: '
-                '<a href="/guides/roi-ai-automation-formula/">Как рассчитать ROI внедрения ИИ-агентов в 1С и CRM</a>.</p>',
+                '<a href="/guides/roi-ai-automation-formula/">Формула расчёта ROI (80%)</a>.</p>',
                 "html.parser",
             )
         )
@@ -569,7 +576,7 @@ if cases_sec:
                 """
         <article class="case-card case-card--retail">
           <div class="case-card__industry"><span class="case-card__badge-dot case-card__badge-dot--retail"></span>🛒 Федеральный дистрибьютор · 18 000 SKU</div>
-          <h3 class="case-card__title"><a href="/cases/retail-inventory-automation/" class="case-card__title-link">Оптимизация неснижаемого остатка и ликвидация out-of-stock <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
+          <h3 class="case-card__title"><a href="/cases/retail-inventory-automation/" class="case-card__title-link">Страховой запас и ликвидация out-of-stock <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
           <p class="case-card__desc">Внедрили алгоритм динамического расчета страхового запаса на данных 1С:УТ. Настроили <span class="case-highlight case-highlight--retail">предиктивный автозаказ поставщикам</span> с учетом вариативности спроса.</p>
           <div class="case-card__results">
             <div class="case-result">
@@ -590,7 +597,7 @@ if cases_sec:
 
         <article class="case-card case-card--fintech">
           <div class="case-card__industry"><span class="case-card__badge-dot case-card__badge-dot--fintech"></span>🏢 Производственно-торговый холдинг · 140 поставщиков</div>
-          <h3 class="case-card__title"><a href="/cases/fintech-transaction-reconciliation/" class="case-card__title-link">Автоконтроль цен поставщиков и аудит первичных накладных <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
+          <h3 class="case-card__title"><a href="/cases/fintech-transaction-reconciliation/" class="case-card__title-link">Автоконтроль цен поставщиков и первички <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
           <p class="case-card__desc">Подключили агента Price Shield к потоку входящих УПД в 1С:ERP. Настроили <span class="case-highlight case-highlight--fintech">автоматическую сверку со спецификациями</span> и блокировку скрытого повышения цен.</p>
           <div class="case-card__results">
             <div class="case-result">
@@ -611,7 +618,7 @@ if cases_sec:
 
         <article class="case-card case-card--edi">
           <div class="case-card__industry"><span class="case-card__badge-dot case-card__badge-dot--edi"></span>🏪 Сеть оптово-розничных баз · 35 филиалов</div>
-          <h3 class="case-card__title"><a href="/cases/manufacturing-edi-automation/" class="case-card__title-link">Предиктивный платежный календарь и защита от кассовых разрывов <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
+          <h3 class="case-card__title"><a href="/cases/manufacturing-edi-automation/" class="case-card__title-link">Предиктивный платёжный календарь без кассовых разрывов <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
           <p class="case-card__desc">Связали базы 1С:КА и банковские выписки. Модель <span class="case-highlight case-highlight--edi">прогнозирует кассовые разрывы</span> на 14 дней вперед с учетом скоринга платежной дисциплины покупателей.</p>
           <div class="case-card__results">
             <div class="case-result">

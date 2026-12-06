@@ -109,6 +109,7 @@ if json_ld and json_ld.string:
                 "name": "АвтоПилот: Управленческая автоотчетность 1С",
                 "provider": {"@id": "https://ai-avtopilot.ru/#organization"},
                 "description": "Рассчитайте окупаемость за 1 минуту: автоматизация отчетности в 1С за 7 дней. Сократите рутину аналитиков на 80%. Гарантия окупаемости по договору.",
+                "areaServed": {"@type": "Country", "name": "Россия"},
                 "offers": {
                     "@type": "AggregateOffer",
                     "lowPrice": "50000",
@@ -116,6 +117,12 @@ if json_ld and json_ld.string:
                     "priceCurrency": "RUB",
                     "offerCount": 3,
                     "name": "Внедрение автоотчетности 1С",
+                    "priceSpecification": {
+                        "@type": "PriceSpecification",
+                        "minPrice": "50000",
+                        "maxPrice": "400000",
+                        "priceCurrency": "RUB",
+                    },
                 },
             }
         )
@@ -368,8 +375,8 @@ if services_sec:
             old_note.decompose()
         svc_header.append(
             BeautifulSoup(
-                '<p class="case-service-note">Инженерный гайд по архитектуре обмена: '
-                '<a href="/guides/1c-odata-integration/">Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами</a>.</p>',
+                '<p class="case-service-note">Инженерный гайд: '
+                '<a href="/guides/1c-odata-integration/">Интеграция 1С OData и .cfe</a>.</p>',
                 "html.parser",
             )
         )
@@ -490,7 +497,7 @@ if cases_sec:
 
         <article class="case-card case-card--retail">
           <div class="case-card__industry"><span class="case-card__badge-dot case-card__badge-dot--retail"></span>🛒 Розничная сеть · 45 магазинов</div>
-          <h3 class="case-card__title"><a href="/cases/retail-inventory-automation/" class="case-card__title-link">План-факт выручки, остатков и маржи 45 магазинов в Telegram <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
+          <h3 class="case-card__title"><a href="/cases/retail-inventory-automation/" class="case-card__title-link">План-факт и маржа 45 магазинов в Telegram <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
           <p class="case-card__desc">Объединили отчеты из 1С:Розница и эквайринга. Руководители получают <span class="case-highlight case-highlight--retail">ежедневную сводку продаж</span> и неликвидов ровно в 09:00 без ручных выгрузок в Excel.</p>
           <div class="case-card__results">
             <div class="case-result">
@@ -511,7 +518,7 @@ if cases_sec:
 
         <article class="case-card case-card--edi">
           <div class="case-card__industry"><span class="case-card__badge-dot case-card__badge-dot--edi"></span>🏭 Производственное предприятие · 1С:ERP</div>
-          <h3 class="case-card__title"><a href="/cases/manufacturing-edi-automation/" class="case-card__title-link">Оперативный расчет фактической себестоимости и маржи партий <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
+          <h3 class="case-card__title"><a href="/cases/manufacturing-edi-automation/" class="case-card__title-link">Оперативный расчёт себестоимости и маржи партий <span class="case-card__arrow" aria-hidden="true">→</span></a></h3>
           <p class="case-card__desc">Подключили агента к регистрам выпуска продукции. Руководство видит <span class="case-highlight case-highlight--edi">фактическую маржинальность</span> каждой спецификации до момента отгрузки клиенту.</p>
           <div class="case-card__results">
             <div class="case-result">

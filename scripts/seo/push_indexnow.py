@@ -64,11 +64,17 @@ def push_indexnow(urls: list[str], dry_run: bool = False) -> dict:
 def main():
     parser = argparse.ArgumentParser(description="IndexNow Push Dispatcher")
     parser.add_argument("--dry-run", action="store_true", help="Validate payload without sending")
+    parser.add_argument("--strict", action="store_true", help="Exit non-zero if all endpoints fail")
     parser.add_argument("--urls", nargs="+", help="Specific URLs to push")
     args = parser.parse_args()
 
     urls = args.urls if args.urls else extract_sitemap_urls(SITEMAP_PATH)
     res = push_indexnow(urls, dry_run=args.dry_run)
+    print(f"[IndexNow] Summary: {json.dumps(res, ensure_ascii=False)}")
+    if not args.dry_run and args.strict:
+        ok = any(isinstance(code, int) and code in (200, 202) for code in res.values())
+        if not ok:
+            sys.exit(1)
     sys.exit(0)
 
 

@@ -87,6 +87,7 @@ def build_case_page(case_key: str) -> str:
 
     # OG / Twitter
     for prop, val in [
+        ("og:type", "article"),
         ("og:title", data["title"]),
         ("og:url", data["canonical"]),
         ("og:description", data["description"]),
@@ -111,6 +112,11 @@ def build_case_page(case_key: str) -> str:
                 graph.append(item)
 
             # TechArticle
+            plain_words = (
+                len(" ".join(soup.select_one("main").get_text(" ", strip=True).split()).split())
+                if soup.select_one("main")
+                else 650
+            )
             graph.append(
                 {
                     "@type": "TechArticle",
@@ -120,8 +126,13 @@ def build_case_page(case_key: str) -> str:
                     "image": "https://ai-avtopilot.ru/og-image.png",
                     "datePublished": data.get("datePublished", "2026-06-01T08:00:00+03:00"),
                     "dateModified": data.get("dateModified", "2026-11-15T12:00:00+03:00"),
+                    "wordCount": plain_words,
                     "inLanguage": "ru-RU",
                     "author": {"@id": "https://ai-avtopilot.ru/#organization"},
+                    "contributor": {
+                        "@type": "OrganizationalRole",
+                        "roleName": "Архитекторы 1С и ML-инженеры АвтоПилот",
+                    },
                     "publisher": {"@id": "https://ai-avtopilot.ru/#organization"},
                 }
             )
@@ -350,58 +361,56 @@ def build_case_page(case_key: str) -> str:
             case_to_guide = {
                 "retail-inventory-automation": (
                     "ai-agents-wb-ozon-vs-retail",
-                    "Автоматизация маркетплейсов WB/Ozon vs оффлайн-ритейл в 1С:УТ",
+                    "WB/Ozon и ритейл в 1С:УТ",
                 ),
                 "manufacturing-edi-automation": (
                     "diadoc-sbis-ai-ocr",
-                    "Автоматизация ЭДО в Диадок и СБИС: OCR УПД и контроль НДС 22%",
+                    "ЭДО Диадок, СБИС и НДС 22%",
                 ),
                 "service-center-ai-operator": (
                     "152-fz-on-premise-llm",
-                    "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ",
+                    "Локальные LLM и 152-ФЗ",
                 ),
-                "hr-recruitment-automation": ("152-fz-on-premise-llm", "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ"),
+                "hr-recruitment-automation": ("152-fz-on-premise-llm", "Локальные LLM и 152-ФЗ"),
                 "supply-chain-logistics": (
                     "1c-odata-integration",
-                    "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами",
+                    "Интеграция 1С OData и .cfe",
                 ),
                 "fintech-transaction-reconciliation": (
                     "roi-ai-automation-formula",
-                    "Как рассчитать ROI внедрения ИИ-агентов в 1С и CRM",
+                    "Формула расчёта ROI ИИ-агентов",
                 ),
-                "sales-speech-analytics": ("152-fz-on-premise-llm", "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ"),
+                "sales-speech-analytics": ("152-fz-on-premise-llm", "Локальные LLM и 152-ФЗ"),
                 "tender-procurement-automation": (
                     "diadoc-sbis-ai-ocr",
-                    "Автоматизация ЭДО в Диадок и СБИС: OCR УПД и контроль НДС 22%",
+                    "ЭДО Диадок, СБИС и НДС 22%",
                 ),
                 "claims-dispute-automation": (
                     "diadoc-sbis-ai-ocr",
-                    "Автоматизация ЭДО в Диадок и СБИС: OCR УПД и контроль НДС 22%",
+                    "ЭДО Диадок, СБИС и НДС 22%",
                 ),
                 "reviews-reputation-automation": (
                     "roi-ai-automation-formula",
-                    "Как рассчитать ROI внедрения ИИ-агентов в 1С и CRM",
+                    "Формула расчёта ROI ИИ-агентов",
                 ),
                 "auto-dealer-parts-automation": (
                     "ai-agents-wb-ozon-vs-retail",
-                    "Автоматизация маркетплейсов WB/Ozon vs оффлайн-ритейл в 1С:УТ",
+                    "WB/Ozon и ритейл в 1С:УТ",
                 ),
                 "ai-site-optimization-ecommerce": (
                     "roi-ai-automation-formula",
-                    "Формула расчёта ROI автоматизации и экономический эффект (80%)",
+                    "Формула расчёта ROI (80%)",
                 ),
                 "ai-site-optimization-contractor": (
                     "roi-ai-automation-formula",
-                    "Формула расчёта ROI автоматизации и экономический эффект (80%)",
+                    "Формула расчёта ROI (80%)",
                 ),
             }
             old_note = svc_header.find("p", class_="case-service-note")
             if old_note:
                 old_note.decompose()
             rel_links = "".join([f', <a href="/services/{rs["slug"]}/">{rs["name"]}</a>' for rs in related_svcs])
-            guide_slug, guide_title = case_to_guide.get(
-                slug, ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами")
-            )
+            guide_slug, guide_title = case_to_guide.get(slug, ("1c-odata-integration", "Интеграция 1С OData и .cfe"))
             note_html = (
                 f'<p class="case-service-note">Основное решение: '
                 f'<a href="/services/{parent_svc["slug"]}/">{parent_svc["name"]}</a>'

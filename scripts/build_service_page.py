@@ -61,51 +61,31 @@ def generate_service_html(data: dict) -> str:
     faq_items = data["faq"]
     other_services_html = render_other_services_section(slug)
     service_to_guide = {
-        "system-integration": ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами"),
-        "ai-agents": ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами"),
-        "knowledge-base-rag": ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами"),
-        "specifications-kp": ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами"),
-        "price-monitoring": ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами"),
-        "construction-estimate-audit": (
-            "1c-odata-integration",
-            "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами",
-        ),
-        "manufacturing-automation": (
-            "1c-odata-integration",
-            "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами",
-        ),
-        "fleet-logistics": ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами"),
-        "customer-support": ("152-fz-on-premise-llm", "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ"),
-        "speech-analytics": ("152-fz-on-premise-llm", "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ"),
-        "hr-recruitment": ("152-fz-on-premise-llm", "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ"),
-        "marketing-automation": ("152-fz-on-premise-llm", "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ"),
-        "b2b-outbound": ("152-fz-on-premise-llm", "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ"),
-        "customer-retention": ("152-fz-on-premise-llm", "Локальные ИИ-модели (On-Premise LLM) и 152-ФЗ"),
-        "document-automation": ("diadoc-sbis-ai-ocr", "Автоматизация ЭДО в Диадок и СБИС: OCR УПД и контроль НДС 22%"),
-        "tender-automation": ("diadoc-sbis-ai-ocr", "Автоматизация ЭДО в Диадок и СБИС: OCR УПД и контроль НДС 22%"),
-        "debt-control": ("diadoc-sbis-ai-ocr", "Автоматизация ЭДО в Диадок и СБИС: OCR УПД и контроль НДС 22%"),
-        "rapid-pilot": ("roi-ai-automation-formula", "Как рассчитать ROI внедрения ИИ-агентов в 1С и CRM"),
-        "reviews-reputation": ("roi-ai-automation-formula", "Как рассчитать ROI внедрения ИИ-агентов в 1С и CRM"),
-        "retail-inventory": (
-            "ai-agents-wb-ozon-vs-retail",
-            "Автоматизация маркетплейсов WB/Ozon vs оффлайн-ритейл в 1С:УТ",
-        ),
-        "marketplace-automation": (
-            "ai-agents-wb-ozon-vs-retail",
-            "Автоматизация маркетплейсов WB/Ozon vs оффлайн-ритейл в 1С:УТ",
-        ),
-        "avito-automation": (
-            "ai-agents-wb-ozon-vs-retail",
-            "Автоматизация маркетплейсов WB/Ozon vs оффлайн-ритейл в 1С:УТ",
-        ),
-        "ai-site-optimization": (
-            "roi-ai-automation-formula",
-            "Формула расчёта ROI и экономический эффект ИИ-автоматизации (80%)",
-        ),
+        "system-integration": ("1c-odata-integration", "Интеграция 1С OData и .cfe"),
+        "ai-agents": ("1c-odata-integration", "Интеграция 1С OData и .cfe"),
+        "knowledge-base-rag": ("1c-odata-integration", "Интеграция 1С OData и .cfe"),
+        "specifications-kp": ("1c-odata-integration", "Интеграция 1С OData и .cfe"),
+        "price-monitoring": ("1c-odata-integration", "Интеграция 1С OData и .cfe"),
+        "construction-estimate-audit": ("1c-odata-integration", "Интеграция 1С OData и .cfe"),
+        "manufacturing-automation": ("1c-odata-integration", "Интеграция 1С OData и .cfe"),
+        "fleet-logistics": ("1c-odata-integration", "Интеграция 1С OData и .cfe"),
+        "customer-support": ("152-fz-on-premise-llm", "Локальные LLM и 152-ФЗ"),
+        "speech-analytics": ("152-fz-on-premise-llm", "Локальные LLM и 152-ФЗ"),
+        "hr-recruitment": ("152-fz-on-premise-llm", "Локальные LLM и 152-ФЗ"),
+        "marketing-automation": ("152-fz-on-premise-llm", "Локальные LLM и 152-ФЗ"),
+        "b2b-outbound": ("152-fz-on-premise-llm", "Локальные LLM и 152-ФЗ"),
+        "customer-retention": ("152-fz-on-premise-llm", "Локальные LLM и 152-ФЗ"),
+        "document-automation": ("diadoc-sbis-ai-ocr", "ЭДО Диадок, СБИС и НДС 22%"),
+        "tender-automation": ("diadoc-sbis-ai-ocr", "ЭДО Диадок, СБИС и НДС 22%"),
+        "debt-control": ("diadoc-sbis-ai-ocr", "ЭДО Диадок, СБИС и НДС 22%"),
+        "rapid-pilot": ("roi-ai-automation-formula", "Формула расчёта ROI ИИ-агентов"),
+        "reviews-reputation": ("roi-ai-automation-formula", "Формула расчёта ROI ИИ-агентов"),
+        "retail-inventory": ("ai-agents-wb-ozon-vs-retail", "WB/Ozon и ритейл в 1С:УТ"),
+        "marketplace-automation": ("ai-agents-wb-ozon-vs-retail", "WB/Ozon и ритейл в 1С:УТ"),
+        "avito-automation": ("ai-agents-wb-ozon-vs-retail", "WB/Ozon и ритейл в 1С:УТ"),
+        "ai-site-optimization": ("roi-ai-automation-formula", "Формула расчёта ROI (80%)"),
     }
-    guide_slug, guide_title = service_to_guide.get(
-        slug, ("1c-odata-integration", "Интеграция 1С OData REST API и HTTP-сервисов с ИИ-агентами")
-    )
+    guide_slug, guide_title = service_to_guide.get(slug, ("1c-odata-integration", "Интеграция 1С OData и .cfe"))
     service_guide_note_html = (
         f'        <p class="case-service-note">Инженерный разбор: '
         f'<a href="/guides/{guide_slug}/">{guide_title}</a>.</p>'
@@ -153,6 +133,7 @@ def generate_service_html(data: dict) -> str:
         "name": f"АвтоПилот: {title.split('|')[0].strip()}",
         "provider": {"@id": "https://ai-avtopilot.ru/#organization"},
         "description": description,
+        "areaServed": {"@type": "Country", "name": "Россия"},
         "offers": {
             "@type": "AggregateOffer",
             "lowPrice": "50000",
@@ -160,6 +141,12 @@ def generate_service_html(data: dict) -> str:
             "priceCurrency": "RUB",
             "offerCount": 3,
             "name": f"Внедрение ИИ-агентов: {title.split('|')[0].strip()}",
+            "priceSpecification": {
+                "@type": "PriceSpecification",
+                "minPrice": "50000",
+                "maxPrice": "400000",
+                "priceCurrency": "RUB",
+            },
         },
     }
 
@@ -186,6 +173,13 @@ def generate_service_html(data: dict) -> str:
                     "Электронный документооборот (ЭДО)",
                 ],
                 "areaServed": {"@type": "Country", "name": "Россия"},
+                "contactPoint": {
+                    "@type": "ContactPoint",
+                    "contactType": "customer support",
+                    "email": "contact@ai-avtopilot.ru",
+                    "url": "https://t.me/AiAvtopilotbot",
+                    "availableLanguage": ["Russian", "English"],
+                },
             },
             {
                 "@type": "ProfessionalService",
@@ -350,7 +344,7 @@ def generate_service_html(data: dict) -> str:
     service_ui_hash = get_service_ui_hash()
     stylesheet_tag = (
         f'  <style id="app-styles">{critical_css}</style>\n'
-        f'  <link id="app-styles-async" rel="stylesheet" href="/assets/css/below.min.css?v={css_hash}" media="print" onload="this.onload=null;var s=this;setTimeout(function(){{s.media=\'all\'}},0)" />\n'
+        f'  <link id="app-styles-async" rel="stylesheet" href="/assets/css/below.min.css?v={css_hash}" media="print" onload="this.onload=null;var s=this;requestAnimationFrame(function(){{s.media=\'all\'}})" />\n'
         f'  <noscript id="app-styles-noscript"><link rel="stylesheet" href="/assets/css/below.min.css?v={css_hash}" /></noscript>'
     )
 
@@ -387,6 +381,7 @@ def generate_service_html(data: dict) -> str:
   <meta name="twitter:title" content="{title}" />
   <meta name="twitter:description" content="{description}" />
   <meta name="twitter:image" content="https://ai-avtopilot.ru/og-image.png" />
+  <meta name="twitter:image:alt" content="АвтоПилот — ИИ-автоматизация бизнес-процессов" />
 
   <!-- Favicon & Icons -->
   <link rel="icon" href="/favicon.ico" type="image/x-icon" />

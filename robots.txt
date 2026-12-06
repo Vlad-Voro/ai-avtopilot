@@ -21,30 +21,84 @@ Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&_open
 # AI & LLM Search Crawlers (Perplexity, ChatGPT, Claude, Apple, Cohere, Meta, Yandex Neuro)
 User-agent: GPTBot
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 User-agent: Amazonbot
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 User-agent: Cohere-ai
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 User-agent: Meta-ExternalAgent
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
 
 # LLM Context: https://ai-avtopilot.ru/llms.txt
 # LLM Full Context: https://ai-avtopilot.ru/llms-full.txt

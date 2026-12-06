@@ -122,7 +122,10 @@ function runCriticalPathInvariantsSuite() {
   });
 
   check('Canonical CSS button & badge fills satisfy WCAG AA >= 4.5:1 against #ffffff', () => {
-    const css = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'css', 'styles.min.css'), 'utf-8');
+    const css =
+      fs.readFileSync(path.join(ROOT_DIR, 'assets', 'css', 'critical.min.css'), 'utf-8') +
+      '\n' +
+      fs.readFileSync(path.join(ROOT_DIR, 'assets', 'css', 'below.min.css'), 'utf-8');
     const selectors = [
       /\.btn--primary\{([^}]+)\}/,
       /\.btn--nav\{([^}]+)\}/,
@@ -148,7 +151,7 @@ function runCriticalPathInvariantsSuite() {
 
   check('Critical path excludes Outfit, JetBrains Mono, and Inter-400-5 across CSS and HTML', () => {
     const badFontPattern = /\b(Outfit|JetBrains\s*Mono|JetBrainsMono|Inter-400-5)\b/i;
-    for (const rel of ['critical.min.css', 'below.min.css', 'styles.min.css']) {
+    for (const rel of ['critical.min.css', 'below.min.css']) {
       const css = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'css', rel), 'utf-8');
       assert.ok(!badFontPattern.test(css), `Non-critical font found in assets/css/${rel}`);
     }
@@ -159,7 +162,7 @@ function runCriticalPathInvariantsSuite() {
   });
 
   check('All typewriter data-phrases <= 19 chars and 320px responsive hero rule present', () => {
-    for (const rel of ['critical.min.css', 'styles.min.css']) {
+    for (const rel of ['critical.min.css']) {
       const css = fs.readFileSync(path.join(ROOT_DIR, 'assets', 'css', rel), 'utf-8');
       assert.ok(css.includes('@media(max-width:380px){.hero__title{font-size:clamp(1.45rem,6.8vw,1.65rem) !important;}}'), `${rel} missing @media(max-width:380px) hero rule`);
     }

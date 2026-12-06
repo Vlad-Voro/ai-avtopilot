@@ -17,7 +17,10 @@ from bs4 import BeautifulSoup
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX_PATH = os.path.join(ROOT_DIR, "index.html")
-CSS_PATH = os.path.join(ROOT_DIR, "assets", "css", "styles.min.css")
+CRITICAL_CSS_PATH = os.path.join(ROOT_DIR, "assets", "css", "critical.min.css")
+BELOW_CSS_PATH = os.path.join(ROOT_DIR, "assets", "css", "below.min.css")
+JS_PATH = os.path.join(ROOT_DIR, "assets", "index-Bx30wa4i.js")
+SERVICE_UI_JS_PATH = os.path.join(ROOT_DIR, "assets", "service-ui.min.js")
 
 HUB_ALL_SECTIONS = ("calculator", "compare", "services", "cases", "pricing", "faq", "dashboard")
 
@@ -367,17 +370,13 @@ SUBPAGES_SPEC = {
 }
 
 
-CRITICAL_CSS_PATH = os.path.join(ROOT_DIR, "assets", "css", "critical.min.css")
-BELOW_CSS_PATH = os.path.join(ROOT_DIR, "assets", "css", "below.min.css")
-JS_PATH = os.path.join(ROOT_DIR, "assets", "index-Bx30wa4i.js")
-SERVICE_UI_JS_PATH = os.path.join(ROOT_DIR, "assets", "service-ui.min.js")
-
 _NON_CRIT_FONT_PRELOADS = (
     "Outfit-600-14.woff2",
     "Inter-400-5.woff2",
     "JetBrainsMono-400-8.woff2",
     "JetBrainsMono-400-12.woff2",
 )
+TWITTER_IMAGE_ALT = "АвтоПилот — ИИ-автоматизация бизнес-процессов"
 
 
 def _file_sha8(path: str) -> str:
@@ -386,7 +385,7 @@ def _file_sha8(path: str) -> str:
 
 
 def get_css_hash() -> str:
-    return _file_sha8(BELOW_CSS_PATH if os.path.isfile(BELOW_CSS_PATH) else CSS_PATH)
+    return _file_sha8(BELOW_CSS_PATH)
 
 
 def get_js_hash() -> str:
@@ -398,13 +397,12 @@ def get_service_ui_hash() -> str:
 
 
 def get_inline_css() -> str:
-    with open(CSS_PATH, "r", encoding="utf-8") as f:
+    with open(CRITICAL_CSS_PATH, "r", encoding="utf-8") as f:
         return f.read().strip()
 
 
 def get_critical_css() -> str:
-    target = CRITICAL_CSS_PATH if os.path.isfile(CRITICAL_CSS_PATH) else CSS_PATH
-    with open(target, "r", encoding="utf-8") as f:
+    with open(CRITICAL_CSS_PATH, "r", encoding="utf-8") as f:
         return f.read().strip()
 
 
@@ -412,10 +410,14 @@ def sync_head_assets(soup: BeautifulSoup, css_hash: str | None = None, js_hash: 
     """Inlines critical CSS into #app-styles, defers below.min.css + core JS, and keeps critical Inter preloads first."""
     css_hash = css_hash or get_css_hash()
     js_hash = js_hash or get_js_hash()
-    async_css_name = "below.min.css" if os.path.isfile(BELOW_CSS_PATH) else "styles.min.css"
-    target_css = f"/assets/css/{async_css_name}?v={css_hash}"
+    target_css = f"/assets/css/below.min.css?v={css_hash}"
     target_js = f"/assets/index-Bx30wa4i.js?v={js_hash}"
     critical_css = get_critical_css()
+
+    tw_img = soup.find("meta", attrs={"name": "twitter:image"})
+    if tw_img and not soup.find("meta", attrs={"name": "twitter:image:alt"}):
+        tw_alt = soup.new_tag("meta", attrs={"name": "twitter:image:alt", "content": TWITTER_IMAGE_ALT})
+        tw_img.insert_after(tw_alt)
 
     first_css_link = None
     for old_link in list(
@@ -461,7 +463,7 @@ def sync_head_assets(soup: BeautifulSoup, css_hash: str | None = None, js_hash: 
         rel="stylesheet",
         href=target_css,
         media="print",
-        onload="this.onload=null;var s=this;setTimeout(function(){s.media='all'},0)",
+        onload="this.onload=null;var s=this;requestAnimationFrame(function(){s.media='all'})",
     )
     ns_tag = soup.new_tag("noscript", id="app-styles-noscript")
     ns_link = soup.new_tag("link", rel="stylesheet", href=target_css)
@@ -486,9 +488,17 @@ def sync_standalone_html_assets(
     """Syncs inline critical #app-styles, async below.min.css, font preloads, and core JS hash without BeautifulSoup reformatting."""
     css_hash = css_hash or get_css_hash()
     js_hash = js_hash or get_js_hash()
-    critical_css = get_critical_css() if os.path.isfile(CRITICAL_CSS_PATH) else (inline_css or get_inline_css())
-    async_css_name = "below.min.css" if os.path.isfile(BELOW_CSS_PATH) else "styles.min.css"
-    target_css = f"/assets/css/{async_css_name}?v={css_hash}"
+    critical_css = get_critical_css()
+    target_css = f"/assets/css/below.min.css?v={css_hash}"
+
+    if "twitter:image:alt" not in html_text:
+        html_text = re.sub(
+            r'(<meta[^>]+name=["\']twitter:image["\'][^>]*>)',
+            lambda m: f'{m.group(1)}\n  <meta name="twitter:image:alt" content="{TWITTER_IMAGE_ALT}" />',
+            html_text,
+            count=1,
+            flags=re.I,
+        )
 
     html_text = re.sub(r'\s*<link[^>]+id="app-styles-async"[^>]*>\s*', "\n", html_text, flags=re.S)
     html_text = re.sub(r'\s*<noscript[^>]+id="app-styles-noscript"[^>]*>.*?</noscript>\s*', "\n", html_text, flags=re.S)
@@ -497,7 +507,7 @@ def sync_standalone_html_assets(
 
     style_block = (
         f'<style id="app-styles">{critical_css}</style>\n'
-        f'  <link id="app-styles-async" rel="stylesheet" href="{target_css}" media="print" onload="this.onload=null;var s=this;setTimeout(function(){{s.media=\'all\'}},0)" />\n'
+        f'  <link id="app-styles-async" rel="stylesheet" href="{target_css}" media="print" onload="this.onload=null;var s=this;requestAnimationFrame(function(){{s.media=\'all\'}})" />\n'
         f'  <noscript id="app-styles-noscript"><link rel="stylesheet" href="{target_css}" /></noscript>'
     )
     if re.search(r'<style\s+id="app-styles">.*?</style>', html_text, re.S):
@@ -558,6 +568,7 @@ SERVICES_MATRIX_HTML = """
         <a href="/calculator/vat-22/">Калькулятор НДС 22%</a>
         <a href="/guides/1c-odata-integration/">1С OData и .cfe</a>
         <a href="/guides/152-fz-on-premise-llm/">On-Premise 152-ФЗ</a>
+        <a href="/faq/">Частые вопросы (FAQ)</a>
         <a href="/pricing/">Тарифы и SLA</a>
       </div>
     </div>
@@ -613,6 +624,18 @@ CASES_MATRIX_HTML = """
               <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);">Подбор по VIN за секунды, −30% простоев</td>
               <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);"><a href="/cases/auto-dealer-parts-automation/">Кейс автодилера</a></td>
             </tr>
+            <tr>
+              <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);">Логистика, ритейл и склад (HR)</td>
+              <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);">1С:ЗУП, HH.ru, Telegram-бот</td>
+              <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);">Скрининг 5 000+ резюме без ручного отбора</td>
+              <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);"><a href="/cases/hr-recruitment-automation/">Кейс HR-найма</a></td>
+            </tr>
+            <tr>
+              <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);">E-commerce и подрядчики (GEO)</td>
+              <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);">Schema.org, llms.txt, Алиса/ChatGPT</td>
+              <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);">Цитаты ×3,4 и заявки из ИИ ×2,8</td>
+              <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);"><a href="/cases/ai-site-optimization-ecommerce/">E-com GEO</a> · <a href="/cases/ai-site-optimization-contractor/">Подрядчик GEO</a></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -621,6 +644,7 @@ CASES_MATRIX_HTML = """
         <a href="/calculator/">Калькулятор ROI</a>
         <a href="/guides/roi-ai-automation-formula/">Формула расчёта ROI</a>
         <a href="/services/">Все 25 услуг</a>
+        <a href="/faq/">Частые вопросы (FAQ)</a>
         <a href="/pricing/">Условия и цены</a>
       </div>
     </div>
@@ -679,6 +703,29 @@ CALC_METHODOLOGY_HTML = """
   </div>
 </section>
 """
+
+FAQ_HUB_BASE_ITEMS: list[tuple[str, str]] = [
+    (
+        "Какие этапы включает 7-дневный пилотный запуск в 1С или CRM?",
+        "За неделю мы разворачиваем ИИ-агента на тестовой копии базы: в дни 1–2 снимаем узкие места и метрики, в дни 3–5 настраиваем коннектор OData или расширение .cfe, в дни 6–7 проверяем точность 99%+ на реальных документах.",
+    ),
+    (
+        "Как подключение ИИ-агента влияет на типовые обновления 1С и САП?",
+        "Обновления проходят штатно: платформа не модифицирует исходный код конфигураций. Обмен идёт через опубликованный интерфейс OData REST API, изолированное расширение .cfe, HTTP-сервисы и официальные SDK Диадок или СБИС.",
+    ),
+    (
+        "Где размещаются персональные данные и соблюдается ли 152-ФЗ на закрытом контуре?",
+        "Серверы и базы данных находятся строго на территории РФ или в локальном контуре заказчика (On-Premise). Первичные документы и ПДн не уходят в публичные зарубежные модели, а конфиденциальность фиксируется в NDA до старта работ.",
+    ),
+    (
+        "Какой средний срок окупаемости и экономии часов подтверждается практикой?",
+        "По реализованным внедрениям срок возврата инвестиций составляет 1,5–3 месяца при среднем ROI до +340% годовых: команда освобождает до 70–80% рутинных операций в первичке, CRM и отчётности.",
+    ),
+    (
+        "Какой результат заказчик получает по итогам 30-минутного экспресс-аудита?",
+        "Архитектор разбирает три самых трудоёмких участка, формирует финансовую модель экономии ФОТ и дорожную карту 7-дневного пилота с перечнем требуемых доступов и целевых KPI.",
+    ),
+]
 
 EXTRA_FAQ_ITEMS: list[tuple[str, str]] = [
     (
@@ -917,7 +964,8 @@ def generate_subpage(slug: str, spec: dict, master_html: str, css_hash: str) -> 
     if slug == "faq":
         faq_grid = soup.select_one("#faq .faq__grid")
         if faq_grid:
-            for q, a in EXTRA_FAQ_ITEMS:
+            faq_grid.clear()
+            for q, a in FAQ_HUB_BASE_ITEMS + EXTRA_FAQ_ITEMS:
                 fitem = soup.new_tag("div", attrs={"class": "faq-item"})
                 fbtn = soup.new_tag(
                     "button", attrs={"aria-expanded": "false", "class": "faq-item__header", "type": "button"}
@@ -991,6 +1039,11 @@ def generate_subpage(slug: str, spec: dict, master_html: str, css_hash: str) -> 
                     "operatingSystem": "All",
                     "browserRequirements": "Requires JavaScript",
                     "isAccessibleForFree": True,
+                    "offers": {
+                        "@type": "Offer",
+                        "price": "0.00",
+                        "priceCurrency": "RUB",
+                    },
                     "provider": {"@id": "https://ai-avtopilot.ru/#organization"},
                     "featureList": [
                         "Расчет годовых затрат ФОТ на рутинные процессы в 1С, CRM и ЭДО",
@@ -1030,6 +1083,14 @@ def generate_subpage(slug: str, spec: dict, master_html: str, css_hash: str) -> 
                     "url": canonical_url,
                     "inLanguage": "ru-RU",
                     "publisher": {"@id": "https://ai-avtopilot.ru/#organization"},
+                    "hasPart": [
+                        {
+                            "@type": "WebPage",
+                            "name": li["name"],
+                            "url": li["url"],
+                        }
+                        for li in list_items
+                    ],
                     "mainEntity": {
                         "@type": "ItemList",
                         "@id": f"{canonical_url}#itemlist",

@@ -48,8 +48,6 @@ function runCompareCardInvariantsSuite() {
   }
 
   const allHtml = getAllHtmlFiles(ROOT_DIR);
-  const stylesPath = path.join(ROOT_DIR, 'assets', 'css', 'styles.min.css');
-  const sharedStyles = fs.existsSync(stylesPath) ? fs.readFileSync(stylesPath, 'utf-8') : '';
 
   const compareEntries = [];
   for (const f of allHtml) {
@@ -57,7 +55,7 @@ function runCompareCardInvariantsSuite() {
     if (/class=["'][^"']*\bcompare__grid\b/.test(content)) {
       compareEntries.push({
         rel: path.relative(ROOT_DIR, f),
-        effectiveContent: content.includes('styles.min.css') ? `${content}\n${sharedStyles}` : content
+        effectiveContent: content
       });
     }
   }

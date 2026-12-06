@@ -224,7 +224,6 @@ def _render_faq_section() -> str:
 
 def build_pricing_page() -> Path:
     index_path = ROOT_DIR / "index.html"
-    css_path = ROOT_DIR / "assets" / "css" / "styles.min.css"
     out_dir = ROOT_DIR / "pricing"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "index.html"

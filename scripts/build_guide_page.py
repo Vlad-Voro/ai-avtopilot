@@ -12,7 +12,6 @@ from bs4 import BeautifulSoup
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 INDEX_PATH = ROOT_DIR / "index.html"
-CSS_PATH = ROOT_DIR / "assets" / "css" / "styles.min.css"
 GUIDES_DATA_PATH = ROOT_DIR / "data" / "guides_data.json"
 PRUNE_SECTIONS = ("calculator", "compare", "services", "cases", "pricing", "dashboard")
 
@@ -23,7 +22,7 @@ from sync_pages import get_css_hash, get_js_hash, sync_head_assets
 
 
 def _prepare_base_soup(
-    master_html: str, css_hash: str, title: str, desc: str, keywords: str, canonical: str
+    master_html: str, css_hash: str, title: str, desc: str, keywords: str, canonical: str, og_type: str = "website"
 ) -> BeautifulSoup:
     soup = BeautifulSoup(master_html, "html.parser")
     sync_head_assets(soup, css_hash=css_hash, js_hash=get_js_hash())
@@ -34,6 +33,7 @@ def _prepare_base_soup(
     for attr_name, attr_val, content in [
         ("name", "description", desc),
         ("name", "keywords", keywords),
+        ("property", "og:type", og_type),
         ("property", "og:url", canonical),
         ("property", "og:title", title),
         ("property", "og:description", desc),
@@ -240,6 +240,29 @@ def build_hub(master_html: str, css_hash: str, data: dict) -> Path:
             "url": canonical,
             "inLanguage": "ru-RU",
             "publisher": {"@id": "https://ai-avtopilot.ru/#organization"},
+            "hasPart": [
+                {
+                    "@type": "TechArticle",
+                    "name": g["breadcrumb_name"],
+                    "url": f"https://ai-avtopilot.ru/guides/{g['slug']}/",
+                }
+                for g in guides
+            ],
+            "mainEntity": {
+                "@type": "ItemList",
+                "@id": f"{canonical}#itemlist",
+                "name": "Практические руководства АвтоПилот",
+                "numberOfItems": len(guides),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": idx,
+                        "name": g["breadcrumb_name"],
+                        "url": f"https://ai-avtopilot.ru/guides/{g['slug']}/",
+                    }
+                    for idx, g in enumerate(guides, start=1)
+                ],
+            },
         },
         faqs=hub["faqs"],
     )
@@ -254,7 +277,9 @@ def build_hub(master_html: str, css_hash: str, data: dict) -> Path:
 def build_article(master_html: str, css_hash: str, g: dict) -> Path:
     slug = g["slug"]
     canonical = f"https://ai-avtopilot.ru/guides/{slug}/"
-    soup = _prepare_base_soup(master_html, css_hash, g["title"], g["description"], g["keywords"], canonical)
+    soup = _prepare_base_soup(
+        master_html, css_hash, g["title"], g["description"], g["keywords"], canonical, og_type="article"
+    )
 
     _replace_hero(
         soup,
@@ -318,6 +343,9 @@ def build_article(master_html: str, css_hash: str, g: dict) -> Path:
     if hero_sec:
         hero_sec.insert_after(BeautifulSoup(article_html, "html.parser"))
 
+    article_el = soup.select_one("#guide-body .guide-article")
+    word_count = len(" ".join(article_el.get_text(" ", strip=True).split()).split()) if article_el else 1200
+
     _update_faqs(soup, f"Вопросы по теме «{g['breadcrumb_name']}»", g["faqs"])
     _update_schema(
         soup,
@@ -335,8 +363,13 @@ def build_article(master_html: str, css_hash: str, g: dict) -> Path:
             "image": "https://ai-avtopilot.ru/og-image.png",
             "datePublished": g["datePublished"],
             "dateModified": g["dateModified"],
+            "wordCount": word_count,
             "inLanguage": "ru-RU",
             "author": {"@id": "https://ai-avtopilot.ru/#organization"},
+            "contributor": {
+                "@type": "OrganizationalRole",
+                "roleName": "Архитекторы 1С и ML-инженеры АвтоПилот",
+            },
             "publisher": {"@id": "https://ai-avtopilot.ru/#organization"},
         },
         faqs=g["faqs"],
