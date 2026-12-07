@@ -450,12 +450,7 @@
         k.src = "https://mc.yandex.ru/metrika/tag.js?id=112978516";
         a.parentNode.insertBefore(k, a);
       }
-      var evts = ['scroll', 'touchstart', 'mousemove', 'keydown', 'click'];
-      function onInteract() {
-        loadMetrika();
-        evts.forEach(function(e) { window.removeEventListener(e, onInteract, {passive: true}); });
-      }
-      evts.forEach(function(e) { window.addEventListener(e, onInteract, {passive: true, once: true}); });
+      loadMetrika();
     })();
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/112978516" style="position:absolute; left:-9999px;" alt="Yandex Metrica" /></div></noscript>

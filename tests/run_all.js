@@ -286,6 +286,19 @@ async function main() {
       })());
     }
 
+    const shouldRunMetrika = (!filterMilestone || filterMilestone === 'M4' || filterMilestone === 'M2') &&
+      (!filterGrep || filterGrep.test('Metrika') || filterGrep.test('MET'));
+
+    if (shouldRunMetrika) {
+      asyncTasks.push((async () => {
+        const { runMetrikaTrackingSuite } = require('./e2e/test_metrica_tracking');
+        const metRes = await runMetrikaTrackingSuite({ browser, baseUrl });
+        totalTests += metRes.totalChecks;
+        totalPassing += metRes.passedChecks;
+        totalFailing += metRes.failedChecks;
+      })());
+    }
+
     const shouldRunDrag = (!filterMilestone || filterMilestone === 'M2' || filterMilestone === 'M3') &&
       (!filterGrep || filterGrep.test('Slider') || filterGrep.test('Drag') || filterGrep.test('Nudge'));
 

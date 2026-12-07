@@ -1,7 +1,7 @@
 # Architectural Specification & Production Blueprint: ai-avtopilot.ru (Spec_ai_avtopilot.md)
 
 > **Standard**: ASD-STE100 (Simplified Technical English)  
-> **Status**: Production Hardened | **Updated**: 2026-12-06  
+> **Status**: Production Hardened | **Updated**: 2026-12-07  
 > **Live URL**: [https://ai-avtopilot.ru/](https://ai-avtopilot.ru/) | **Repo**: `Vlad-Voro/ai-avtopilot` (`main` - Private)  
 > **Local Root**: `d:\AI\data\ai-avtopilot` | **Inventory**: 57 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Calculators `/calculator/self-employed/` & `/calculator/vat-22/`, 25 Services, 13 Cases, 5 Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
 > **Verification Matrix**: **95 / 95 `--fast` PASS** + **217/217 E2E (`13/14 --cwv`)** + **20 / 20 `audit_runner --quick` PASS** + **990 Layout Matrix**

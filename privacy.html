@@ -196,6 +196,11 @@
         evts.forEach(function(e) { window.removeEventListener(e, onInteract, {passive: true}); });
       }
       evts.forEach(function(e) { window.addEventListener(e, onInteract, {passive: true, once: true}); });
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(function() { setTimeout(loadMetrika, 4500); });
+      } else {
+        window.addEventListener('load', function() { setTimeout(loadMetrika, 4500); });
+      }
     })();
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/112978516" style="position:absolute; left:-9999px;" alt="Yandex Metrica" /></div></noscript>
@@ -432,189 +437,8 @@
     </div>
   </dialog>
 
-  <script defer src="/assets/index-Bx30wa4i.js?v=48664ade"></script>
-  <script type="text/javascript">
-    document.addEventListener('DOMContentLoaded', function() {
-      var modal = document.getElementById('express-contact-modal');
-      var openBtn = document.getElementById('open-express-modal');
-      var closeBtn = document.getElementById('close-express-modal');
-      var tabEmail = document.getElementById('tab-email-btn');
-      var tabTg = document.getElementById('tab-tg-btn');
-      var panelEmail = document.getElementById('panel-email');
-      var panelTg = document.getElementById('panel-tg');
-      var emailForm = document.getElementById('express-email-form');
-      var submitBtn = document.getElementById('express-submit-btn');
-      var successCard = document.getElementById('express-success-card');
-      var resetBtn = document.getElementById('express-reset-btn');
-      var copyEmailBtn = document.getElementById('modal-copy-email-btn');
-      var copyBadge = document.getElementById('modal-copy-badge');
-      if (!modal || !openBtn) return;
-
-      function reach(goal) {
-        if (typeof ym !== 'undefined') {
-          ym(112978516, 'reachGoal', goal);
-        }
-      }
-
-      function switchTab(target) {
-        var isEmail = target === 'email';
-        tabEmail.classList.toggle('express-modal__tab--active', isEmail);
-        tabEmail.setAttribute('aria-selected', isEmail ? 'true' : 'false');
-        tabEmail.setAttribute('tabindex', isEmail ? '0' : '-1');
-        panelEmail.hidden = !isEmail;
-        tabTg.classList.toggle('express-modal__tab--active', !isEmail);
-        tabTg.setAttribute('aria-selected', !isEmail ? 'true' : 'false');
-        tabTg.setAttribute('tabindex', !isEmail ? '0' : '-1');
-        panelTg.hidden = isEmail;
-        if (isEmail) {
-          var input = document.getElementById('express-contact');
-          if (input) setTimeout(function() { input.focus(); }, 60);
-        }
-      }
-
-      function openModal(defaultTab) {
-        switchTab(defaultTab || 'email');
-        if (typeof modal.showModal === 'function') modal.showModal();
-        else modal.setAttribute('open', '');
-        openBtn.setAttribute('aria-expanded', 'true');
-        reach('express_modal_opened');
-      }
-
-      function closeModal() {
-        if (typeof modal.close === 'function') modal.close();
-        else modal.removeAttribute('open');
-        openBtn.setAttribute('aria-expanded', 'false');
-        openBtn.focus();
-      }
-
-      openBtn.addEventListener('click', function(e) { e.preventDefault(); openModal('email'); });
-      if (closeBtn) closeBtn.addEventListener('click', closeModal);
-      modal.addEventListener('click', function(e) {
-        var rect = modal.getBoundingClientRect();
-        var isInDialog = (rect.top <= e.clientY && e.clientY <= rect.top + rect.height && rect.left <= e.clientX && e.clientX <= rect.left + rect.width);
-        if (!isInDialog) closeModal();
-      });
-      tabEmail.addEventListener('click', function() { switchTab('email'); });
-      tabTg.addEventListener('click', function() { switchTab('tg'); });
-      [tabEmail, tabTg].forEach(function(tab) {
-        tab.addEventListener('keydown', function(e) {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-            e.preventDefault();
-            var targetTab = (tab === tabEmail) ? 'tg' : 'email';
-            switchTab(targetTab);
-            (targetTab === 'tg' ? tabTg : tabEmail).focus();
-          }
-        });
-      });
-
-      var contactInp = document.getElementById('express-contact');
-      var msgInp = document.getElementById('express-message');
-      [contactInp, msgInp].forEach(function(inp) {
-        if (!inp) return;
-        inp.addEventListener('input', function() {
-          this.classList.remove('is-invalid');
-          var errEl = document.getElementById(this.id + '-error');
-          if (errEl) errEl.classList.remove('is-visible');
-        });
-      });
-
-      if (emailForm) {
-        emailForm.addEventListener('submit', async function(e) {
-          e.preventDefault();
-          var contactVal = (contactInp.value || '').trim();
-          var messageVal = (msgInp.value || '').trim();
-          var hasError = false;
-          if (contactVal.length < 3) {
-            contactInp.classList.add('is-invalid');
-            var cErr = document.getElementById('express-contact-error');
-            if (cErr) { cErr.textContent = 'Укажите ваш email, телефон или Telegram'; cErr.classList.add('is-visible'); }
-            hasError = true;
-          }
-          if (messageVal.length < 2) {
-            msgInp.classList.add('is-invalid');
-            var mErr = document.getElementById('express-message-error');
-            if (mErr) { mErr.textContent = 'Опишите кратко вашу задачу'; mErr.classList.add('is-visible'); }
-            hasError = true;
-          }
-          if (hasError) return;
-          var honey = emailForm.querySelector('input[name="_honey"]');
-          if (honey && honey.value) return;
-
-          submitBtn.disabled = true;
-          var originalBtnText = submitBtn.innerHTML;
-          submitBtn.innerHTML = '<span>Отправка...</span>';
-          var payload = { contact: contactVal, message: messageVal, source: 'express_modal' };
-          var delivered = await (async function() {
-            var endpoints = [
-              'https://ai-avtopilot-bot.mr-vladimir-voronin.workers.dev/submit',
-              '/api/lead',
-              '/submit',
-              '/api/fallback-lead'
-            ];
-            for (var i = 0; i < endpoints.length; i++) {
-              try {
-                var res = await fetch(endpoints[i], {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(payload)
-                });
-                if (res.ok) {
-                  if (i === 3) return true;
-                  var data = await res.json();
-                  if (data && (data.success === true || data.success === 'true')) return true;
-                }
-              } catch (_err) {}
-            }
-            return false;
-          })();
-
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalBtnText;
-          if (delivered) {
-            emailForm.style.display = 'none';
-            successCard.style.display = 'block';
-            reach('express_modal_submitted');
-          } else {
-            var fallbackNote = 'Заявка:\nКонтакт: ' + contactVal + '\nЗадача: ' + messageVal;
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(fallbackNote);
-            alert('Сбой сети. Мы скопировали ваше сообщение в буфер обмена — отправьте его нам на contact@ai-avtopilot.ru или в Telegram @AiAvtopilotbot');
-            window.location.href = 'mailto:contact@ai-avtopilot.ru?subject=' + encodeURIComponent('Экспресс-заявка с сайта') + '&body=' + encodeURIComponent(fallbackNote);
-          }
-        });
-      }
-
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function() {
-          emailForm.reset();
-          emailForm.style.display = 'block';
-          successCard.style.display = 'none';
-        });
-      }
-
-      if (copyEmailBtn) {
-        copyEmailBtn.addEventListener('click', function() {
-          var email = 'contact@ai-avtopilot.ru';
-          var copySuccess = function() {
-            if (copyBadge) {
-              copyBadge.classList.add('is-copied');
-              var label = copyBadge.querySelector('.copy-label');
-              if (label) label.textContent = 'Скопировано! ✓';
-              setTimeout(function() {
-                copyBadge.classList.remove('is-copied');
-                if (label) label.textContent = 'Скопировать';
-              }, 2500);
-            }
-            reach('copy_direct_email');
-          };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(email).then(copySuccess).catch(function() { prompt('Скопируйте email:', email); });
-          } else {
-            prompt('Скопируйте email:', email);
-          }
-        });
-      }
-    });
-  </script>
+  <script defer src="/assets/index-Bx30wa4i.js?v=f13e5e54"></script>
+  <!-- Express Modal & Metrica Goals are handled by deferred /assets/index-Bx30wa4i.js?v=f13e5e54 -->
 
 </body>
 

@@ -162,12 +162,7 @@
         k.src = "https://mc.yandex.ru/metrika/tag.js?id=112978516";
         a.parentNode.insertBefore(k, a);
       }
-      var evts = ['scroll', 'touchstart', 'mousemove', 'keydown', 'click'];
-      function onInteract() {
-        loadMetrika();
-        evts.forEach(function(e) { window.removeEventListener(e, onInteract, {passive: true}); });
-      }
-      evts.forEach(function(e) { window.addEventListener(e, onInteract, {passive: true, once: true}); });
+      loadMetrika();
     })();
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/112978516" style="position:absolute; left:-9999px;" alt="Yandex Metrica" /></div></noscript>
@@ -188,7 +183,13 @@
 
   <script type="text/javascript">
     document.addEventListener('DOMContentLoaded', function() {
-      if (typeof ym !== 'undefined') {
+      var sent = false;
+      try {
+        var ts = Number(sessionStorage.getItem('ym_lead_sent') || 0);
+        if (ts && (Date.now() - ts) < 60000) sent = true;
+        sessionStorage.removeItem('ym_lead_sent');
+      } catch (_e) {}
+      if (!sent && typeof ym !== 'undefined') {
         ym(112978516, 'reachGoal', 'lead_form_submitted');
       }
     });
