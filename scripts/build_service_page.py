@@ -46,7 +46,7 @@ def generate_service_html(data: dict) -> str:
     phrases = data["typewriter_phrases"]
     phrases_json = json.dumps(phrases, ensure_ascii=False)
     first_phrase = phrases[0] if phrases else ""
-    hero_badge = data.get("hero_badge", "Системы активны · Автономные ИИ-агенты в 1С")
+    hero_badge = data.get("hero_badge", "Системы активны · ИИ-агенты в 1С")
     hero_sub = data["hero_sub"]
     kpis = data["kpis"]
     da = data["direct_answer"]
@@ -160,7 +160,7 @@ def generate_service_html(data: dict) -> str:
                 "name": "АвтоПилот",
                 "url": "https://ai-avtopilot.ru/",
                 "logo": "https://ai-avtopilot.ru/apple-touch-icon.png",
-                "description": "Российская платформа и интегратор автономных ИИ-агентов для 1С, SAP, CRM, ERP и документооборота.",
+                "description": "Российская платформа и интегратор ИИ-агентов для 1С, SAP, CRM, ERP и документооборота.",
                 "email": "contact@ai-avtopilot.ru",
                 "sameAs": ["https://t.me/AiAvtopilotbot"],
                 "knowsAbout": [
