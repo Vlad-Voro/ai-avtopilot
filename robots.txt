@@ -91,6 +91,42 @@ Disallow: /*/index.html$
 Disallow: /404.html
 Disallow: /success.html
 
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
+
+User-agent: Claude-User
+Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /automated-reporting/
+Disallow: /dashboard/
+Disallow: /contact/
+Disallow: /*/index.html$
+Disallow: /404.html
+Disallow: /success.html
+
 User-agent: Google-Extended
 Allow: /
 Disallow: /automated-reporting/

@@ -1,10 +1,10 @@
 # Architectural Specification & Production Blueprint: ai-avtopilot.ru (Spec_ai_avtopilot.md)
 
 > **Standard**: ASD-STE100 (Simplified Technical English)  
-> **Status**: Production Hardened | **Updated**: 2026-12-07  
+> **Status**: Production Hardened | **Updated**: 2026-12-23  
 > **Live URL**: [https://ai-avtopilot.ru/](https://ai-avtopilot.ru/) | **Repo**: `Vlad-Voro/ai-avtopilot` (`main` - Private)  
 > **Local Root**: `d:\AI\data\ai-avtopilot` | **Inventory**: 57 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Calculators `/calculator/self-employed/` & `/calculator/vat-22/`, 25 Services, 13 Cases, 5 Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
-> **Verification Matrix**: **95 / 95 `--fast` PASS** + **217/217 E2E (`13/14 --cwv`)** + **20 / 20 `audit_runner --quick` PASS** + **990 Layout Matrix**
+> **Verification Matrix**: **95 / 95 `--fast` PASS** + **240/240 E2E (`15/15 --cwv`)** + **20 / 20 `audit_runner --quick` PASS** + **990 Layout Matrix**
 
 ---
 
@@ -12,24 +12,23 @@
 
 ```mermaid
 flowchart TD
-    Client["Client Browser"] -->|HTTPS / TLS 1.3 / Anycast 76.76.21.21| Vercel["Vercel Anycast Edge"]
+    Client["Client Browser"] -->|HTTPS / TLS 1.3 / Fastly Edge| GHP["GitHub Pages (_site/ whitelist pipeline)"]
 
-    subgraph EdgeLayer ["1. Edge & DNS Layer (GitHub Pages + Vercel + Cloudflare Grey Cloud)"]
-        GHP["GitHub Pages (_site/ whitelist pipeline)"] -->|Static HTML/Assets| Client
-        Vercel -->|308 Canonical Apex Redirect (www -> non-www)| Client
-        Vercel -->|Edge Mirror & Fallback Headers| VEdge["Vercel Edge (vercel.json)"]
+    subgraph EdgeLayer ["1. Edge & DNS Layer (GitHub Pages + Cloudflare Grey Cloud + Vercel Mirror)"]
+        GHP -->|Static HTML/Assets, max-age=600| Client
+        GHP -->|Client Frame Guard| FGuard["#anti-clickjack + noscript restore"]
+        Vercel["Vercel Mirror (vercel.json)"] -.->|Fallback & 308 Trailing-Slash Config| VEdge["Vercel Edge Mirror"]
         Client -->|POST /submit (Direct Worker Ingestion)| CFW["Cloudflare Worker (ai-avtopilot-bot)"]
-        GHP -->|Security Headers + Static Distribution| VSec["HSTS, CSP, Frame Guard, Permissions-Policy"]
         VEdge -->|Deployment Isolation| VIgn[".vercelignore (blocks _headers, *.md, tests, bot)"]
     end
 
     subgraph AppLayer ["2. Multi-Entry Hybrid SSG (57 URLs)"]
-        VEdge --> P1["/ (Main Landing)"]
-        VEdge --> P2["8 Hub Pages (/services/, /cases/, /pricing/, /calculator/, /guides/, /faq/, + noindex /dashboard/, /contact/)"]
-        VEdge --> P6["2 Sub-Calculators (/calculator/self-employed/, /calculator/vat-22/)"]
-        VEdge --> P3["25 Dedicated Service Pages (/services/<slug>/)"]
-        VEdge --> P4["13 Dedicated Case Pages (/cases/<slug>/)"]
-        VEdge --> P5["5 MoFu/ToFu Guide Pages (/guides/<slug>/) + 3 Utility Pages (/privacy.html, /404.html, /success.html)"]
+        GHP --> P1["/ (Main Landing)"]
+        GHP --> P2["8 Hub Pages (/services/, /cases/, /pricing/, /calculator/, /guides/, /faq/, + noindex /dashboard/, /contact/)"]
+        GHP --> P6["2 Sub-Calculators (/calculator/self-employed/, /calculator/vat-22/)"]
+        GHP --> P3["25 Dedicated Service Pages (/services/<slug>/)"]
+        GHP --> P4["13 Dedicated Case Pages (/cases/<slug>/)"]
+        GHP --> P5["5 MoFu/ToFu Guide Pages (/guides/<slug>/) + 3 Utility Pages (/privacy.html, /404.html, /success.html)"]
     end
 
     subgraph Ingestion ["3. Multi-Cloud Ingestion & Notifications"]
@@ -41,7 +40,7 @@ flowchart TD
     end
 
     subgraph Monitoring ["4. Synthetic Monitoring"]
-        GHA["GitHub Actions (healthcheck.yml)"] -->|Daily Cron + Push Verification| Vercel
+        GHA["GitHub Actions (healthcheck.yml)"] -->|Daily Cron + Push Verification| GHP
     end
 ```
 
@@ -49,14 +48,13 @@ flowchart TD
 
 | Parameter | Configuration | Technical Rationale |
 | :--- | :--- | :--- |
-| **Apex Domain** | `ai-avtopilot.ru` $\to$ `76.76.21.21` (A) | Vercel Global Anycast Edge. Bypasses 24 KB DPI stall in Russia. |
-| **Subdomain** | `www.ai-avtopilot.ru` $\to$ `cname.vercel-dns.com` | Canonical 301 redirect to apex domain. |
+| **Apex Domain** | `ai-avtopilot.ru` $\to$ `185.199.108-111.153` (A) | Live GitHub Pages origin via Fastly (`_site/` whitelist deploy from `.github/workflows/pages.yml`). |
+| **Mirror / Fallback** | `vercel.json` + Beget DR (`185.50.25.55`) | Mirror/fallback edge configuration (`trailingSlash: true`, security headers) and cold DR host. |
 | **Proxy Mode** | Cloudflare DNS only (**Grey Cloud**) + DNSSEC (DS 2371) | Prevents Russian TSPU DPI throttling applied to Cloudflare IP ranges. |
-| **Cold DR Origin** | Beget RU host (`185.50.25.55`) | Standby failover via automated FTPS deployment (`deploy.yml`). |
-| **Webmasters** | Google Search Console DNS TXT + Yandex HTML file | `/yandex_cd29b4304b5e16c6.html` returns HTTP 200 (cleanUrls bypassed). |
-| **Edge Cache** | `/assets/*`: 1-year immutable; HTML: 0s `must-revalidate` | Immediate content updates with zero stale SSG page caches. |
-| **URL Normalize** | `"trailingSlash": true` (`vercel.json`) | Canonical 308 redirect. Prevents multi-hop redirect penalties. |
-| **Security Headers** | HSTS preload, CSP, nosniff, SAMEORIGIN, strict-referrer | Edge-enforced protocol security and frame isolation. |
+| **Webmasters** | Google Search Console DNS TXT + Yandex HTML file | `/yandex_cd29b4304b5e16c6.html` returns HTTP 200 (served directly from `_site/`). |
+| **Edge Cache** | GitHub Pages Fastly `cache-control: max-age=600` | Automated deployments via `pages.yml`; versioned asset hashes `?v=<sha8>` prevent stale CSS/JS. |
+| **URL Normalize** | Trailing slash canonical HTML directories | Prevents multi-hop redirect penalties across all 53 indexable URLs. |
+| **Security Headers** | Client `#anti-clickjack` guard (live GHP lacks HTTP CSP/XFO) | `vercel.json` defines HSTS/CSP/XFO for mirror; `#anti-clickjack` enforces live frame protection (`SEC-08`). |
 | **Mail Auth** | SPF: `v=spf1 include:_spf.mx.cloudflare.net ~all` | DMARC: `v=DMARC1; p=none; sp=none; aspf=r;`. |
 
 ---
@@ -67,7 +65,7 @@ flowchart TD
 
 | Metric | Target | Implementation Specification |
 | :--- | :--- | :--- |
-| **Inlined CSS** | ~23.8 KB + async ~54.6 KB | Critical CSS (`assets/css/critical.min.css`) inlined via `<style id="app-styles">` across all pages; non-critical `below.min.css?v=24199194` loaded asynchronously (unified fallback `styles.min.css`). |
+| **Inlined CSS** | ~27.1 KB + async ~54.8 KB | Critical CSS (`assets/css/critical.min.css`, incl. above-the-fold `.roi*` rules; excluded from `_site/assets/`) inlined via `<style id="app-styles">` across all 55 pages; non-critical `below.min.css?v=d1fd1811` loaded asynchronously via `media="print"` swap. |
 | **Font Subsetting** | Local WOFF2 | Zero external Google Fonts CDN. Critical subsetting uses local WOFF2 (*Inter* 400–600 Cyrillic/Latin; excluded `Inter-400-5`, `Outfit`, `JetBrains Mono` from critical path via `font-display: optional`). |
 | **FCP / LCP** | 0.3s–0.6s | Critical CSS inlined, zero external font roundtrips, hero SVG inlined. |
 | **TBT** | 0 ms | Zero heavy client-side JavaScript frameworks. Pure vanilla JS modules. |

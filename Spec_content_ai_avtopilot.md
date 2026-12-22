@@ -4,7 +4,7 @@
 > **Status**: Production Deployed | **Target**: [ai-avtopilot.ru](https://ai-avtopilot.ru/) | **Geo**: Russian Federation (Nationwide B2B)  
 > **Inventory**: 57 Production URLs (1 Root, 8 Hubs incl. `/guides/`, 2 Sub-Calculators, 25 Services, 13 Cases, 5 MoFu/ToFu Guides, 3 Utility) + 1 Canonical Stub (`/automated-reporting/`)  
 > **Search Targets**: Yandex (Web + «Нейро»), Google RU (AI Overviews), Perplexity, Klerk.ru, Infostart.ru  
-> **Verification**: **95 / 95 `--fast` PASS** + **217 E2E / 13 of 14 `--cwv`** (Waves 4–12 P0/P1 complete) | **AI Slop**: **0 Markers** across all 57 URLs
+> **Verification**: **95 / 95 `--fast` PASS** + **240 E2E / 15 of 15 `--cwv`** (Waves 4–13 P0/P1 complete) | **AI Slop**: **0 Markers** across all 57 URLs
 ---
 
 ## 1. Demand Capture Topology & Architecture
@@ -39,7 +39,7 @@ flowchart TD
     subgraph Conversion ["4. Conversion & Edge"]
         Calc["ROI Calculator Engine"]
         Form["Lead Capture (#contact + 152-FZ)"]
-        Edge["Vercel Anycast Edge + Cloudflare Grey Cloud"]
+        Edge["GitHub Pages (_site/) + Cloudflare Grey Cloud"]
     end
 
     Brief --> Architecture --> Pipeline --> Conversion

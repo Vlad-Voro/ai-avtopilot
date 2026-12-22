@@ -146,7 +146,7 @@ def sync_architecture_doc(inventory: dict, today_str: str) -> bool:
     # 2. Update verification matrix in header (preserve multi-tier format)
     content = re.sub(
         r"(\*\*Verification Matrix\*\*:\s*)\*\*\d+ / \d+ `--fast` PASS\*\*[^\n]*",
-        r"\g<1>**95 / 95 `--fast` PASS** + **217/217 E2E (`13/14 --cwv`)** + **20 / 20 `audit_runner --quick` PASS** + **990 Layout Matrix**",
+        r"\g<1>**95 / 95 `--fast` PASS** + **240/240 E2E (`15/15 --cwv`)** + **20 / 20 `audit_runner --quick` PASS** + **990 Layout Matrix**",
         content,
         count=1,
     )
@@ -181,7 +181,7 @@ def sync_content_strategy_doc(inventory: dict, today_str: str) -> bool:
     # 1. Verification line URL count and tests count (preserve multi-tier matrix)
     content = re.sub(
         r"(\*\*Verification\*\*:\s*)\*\*\d+ / \d+ `--fast` PASS\*\*[^\n|]*",
-        r"\g<1>**95 / 95 `--fast` PASS** + **217 E2E / 13 of 14 `--cwv`** (Waves 4–12 P0/P1 complete) ",
+        r"\g<1>**95 / 95 `--fast` PASS** + **240 E2E / 15 of 15 `--cwv`** (Waves 4–13 P0/P1 complete) ",
         content,
         count=1,
     )

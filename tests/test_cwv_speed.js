@@ -239,6 +239,61 @@ async function measureWebVitals(options = {}) {
       await mobPage.close().catch(() => {});
     }
 
+    // Lighthouse Desktop parity (1350x940) async-CSS race check:
+    // Ensures above-the-fold #calculator does not shift when below.min.css arrives after initial paint.
+    const lhContext = await browser.newContext({ viewport: { width: 1350, height: 940 } });
+    const lhPage = await lhContext.newPage();
+    try {
+      await lhPage.route('**/assets/css/below.min.css*', async (route) => {
+        await new Promise((r) => setTimeout(r, 800));
+        await route.continue();
+      });
+      await lhPage.addInitScript(() => {
+        window.__lhDesktopCls = 0;
+        window.__lhDesktopFcp = null;
+        new PerformanceObserver((entryList) => {
+          for (const entry of entryList.getEntries()) {
+            if (!entry.hadRecentInput) window.__lhDesktopCls += entry.value;
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+        new PerformanceObserver((entryList) => {
+          for (const entry of entryList.getEntries()) {
+            if (entry.name === 'first-contentful-paint') window.__lhDesktopFcp = entry.startTime;
+          }
+        }).observe({ type: 'paint', buffered: true });
+      });
+
+      await lhPage.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+      await lhPage.waitForFunction(
+        () =>
+          performance.getEntriesByType('paint').some((p) => p.name === 'first-contentful-paint') ||
+          (window.__lhDesktopFcp !== null),
+        null,
+        { timeout: 5000 }
+      ).catch(() => {});
+      await lhPage.waitForTimeout(250);
+      await lhPage.waitForFunction(
+        () => {
+          const link = document.getElementById('app-styles-async');
+          return !link || link.media === 'all';
+        },
+        null,
+        { timeout: 5000 }
+      );
+      await lhPage.evaluate(() =>
+        document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+      );
+
+      const lhCls = await lhPage.evaluate(() => Math.round(window.__lhDesktopCls * 10000) / 10000);
+      console.log(`Desktop LH parity (1350x940, delayed below.min.css) -> CLS: ${lhCls} (Target <= 0.05)`);
+      check('Desktop 1350x940 async-CSS CLS <= 0.05', () =>
+        assert.ok(lhCls <= 0.05, `Desktop 1350x940 async-CSS CLS ${lhCls} > 0.05`)
+      );
+    } finally {
+      await lhPage.close().catch(() => {});
+      await lhContext.close().catch(() => {});
+    }
+
     const passed = failedChecks === 0;
     return {
       vitals,

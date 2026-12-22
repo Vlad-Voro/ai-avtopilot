@@ -159,9 +159,17 @@ function runSeoSuite() {
     assert.ok(txt.includes('User-agent: Yandex'), 'Must declare Yandex');
     assert.ok(txt.includes('Clean-param:'), 'Must declare Clean-param');
     assert.ok(txt.includes('User-agent: GPTBot'), 'Must allow GPTBot');
+    assert.ok(txt.includes('User-agent: OAI-SearchBot'), 'Must allow OAI-SearchBot');
     assert.ok(txt.includes('User-agent: PerplexityBot'), 'Must allow PerplexityBot');
     assert.ok(txt.includes('User-agent: ClaudeBot'), 'Must allow ClaudeBot');
+    assert.ok(txt.includes('User-agent: Claude-SearchBot'), 'Must allow Claude-SearchBot');
     assert.ok(txt.includes('User-agent: Applebot-Extended'), 'Must allow Applebot-Extended');
+    ['OAI-SearchBot', 'Claude-SearchBot'].forEach(bot => {
+      const m = txt.match(new RegExp(`User-agent:\\s*${bot}\\r?\\n([\\s\\S]*?)(?=\\r?\\nUser-agent:|\\r?\\n#|$)`));
+      assert.ok(m, `Missing robots.txt block for ${bot}`);
+      assert.ok(/^\s*Allow:\s*\/\s*$/m.test(m[1]), `${bot} block must explicitly contain Allow: /`);
+      assert.ok(!/^\s*Disallow:\s*\/\s*$/m.test(m[1]), `${bot} block must not contain Disallow: /`);
+    });
     assert.ok(txt.includes('Sitemap: https://ai-avtopilot.ru/sitemap.xml'), 'Must link to sitemap.xml');
   });
 
